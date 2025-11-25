@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ride Booking System</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f0f2f5;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 400px;
+      background: #f8f9fa;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #eaeaea;
+      overflow-y: auto;
+      z-index: 1000;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .map-container {
+      flex: 1;
+      position: relative;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+    }
+
+    .return-button {
+      background: white;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 20px;
+      align-self: flex-start;
+    }
+
+    .return-button:hover {
+      background: #f0f0f0;
+      transform: scale(1.05);
+    }
+
+    .return-button i {
+      font-size: 20px;
+      color: #4361ee;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+
+    h1:hover {
+      background-color: rgba(67, 97, 238, 0.1);
+      transform: scale(1.02);
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 16px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #444;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+
+    input:focus {
+      border-color: #4361ee;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    }
+
+    /* Tooltip styles for input fields */
+    .input-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .input-tooltip {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: #333;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      white-space: nowrap;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .input-tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 20px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: #333 transparent transparent transparent;
+    }
+
+    .input-tooltip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .payment-section {
+      margin: 20px 0;
+    }
+
+    .payment-title {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .payment-options {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .payment-option {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .payment-option.selected {
+      border-color: #4361ee;
+      background-color: rgba(67, 97, 238, 0.1);
+    }
+
+    .payment-icon {
+      font-size: 24px;
+      margin-bottom: 5px;
+    }
+
+    .card-details {
+      display: none;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      margin-top: 10px;
+    }
+
+    .card-details.active {
+      display: block;
+    }
+
+    .fare-section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      margin-top: 20px;
+      display: none;
+    }
+
+    .fare-section.active {
+      display: block;
+    }
+
+    .fare-title {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .fare-breakdown {
+      margin-bottom: 15px;
+    }
+
+    .fare-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .fare-total {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      font-weight: bold;
+      font-size: 18px;
+      border-top: 2px solid #e0e0e0;
+      margin-top: 10px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .button-group-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: #4361ee;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #3a56d4;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #5a6268;
+      transform: translateY(-2px);
+    }
+
+    .btn-success {
+      background: #38b000;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #32a000;
+      transform: translateY(-2px);
+    }
+
+    .btn-info {
+      background: #00b4d8;
+      color: white;
+    }
+
+    .btn-info:hover {
+      background: #0096c7;
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .booking-status {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      margin-top: 20px;
+      display: none;
+    }
+
+    .booking-status.active {
+      display: block;
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 10px;
+    }
+
+    .status-dot.ready {
+      background: #38b000;
+    }
+
+    .status-dot.booked {
+      background: #4361ee;
+    }
+
+    .status-text {
+      font-weight: 600;
+      color: #333;
+      font-size: 18px;
+    }
+
+    .booking-details {
+      margin-bottom: 15px;
+    }
+
+    .booking-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .booking-row:last-child {
+      border-bottom: none;
+    }
+
+    .booking-label {
+      color: #666;
+      font-weight: 500;
+    }
+
+    .booking-value {
+      color: #333;
+      font-weight: 600;
+    }
+
+    /* Map marker styles */
+    .pickup-marker {
+      background: #38b000;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .dropoff-marker {
+      background: #f72585;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .driver-marker {
+      background: #4361ee;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    /* Loading spinner */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #4361ee;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Modal styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 15px;
+      width: 400px;
+      max-width: 90%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #eaeaea;
+    }
+
+    .modal-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      color: white;
+      font-size: 20px;
+    }
+
+    .modal-icon.error {
+      background-color: #e63946;
+    }
+
+    .modal-icon.success {
+      background-color: #38b000;
+    }
+
+    .modal-icon.warning {
+      background-color: #f59e0b;
+    }
+
+    .modal-icon.info {
+      background-color: #4361ee;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-message {
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .modal-footer {
+      padding: 15px 20px;
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid #eaeaea;
+    }
+
+    .modal-btn {
+      padding: 10px 20px;
+      background: #4361ee;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .modal-btn:hover {
+      background: #3a56d4;
+    }
+
+    .error {
+      border-color: #e63946 !important;
+    }
+
+    /* Drivers section styles */
+    .drivers-section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      margin-top: 20px;
+      display: none;
+    }
+
+    .drivers-section.active {
+      display: block;
+    }
+
+    .drivers-title {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .drivers-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .driver-card {
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      border: 1px solid #eaeaea;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .driver-card:hover {
+      border-color: #4361ee;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .driver-card.selected {
+      border-color: #4361ee;
+      background-color: rgba(67, 97, 238, 0.05);
+    }
+
+    .driver-name {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .driver-details {
+      display: flex;
+      flex-direction: column;
+      font-size: 14px;
+      color: #666;
+      gap: 4px;
+    }
+
+    .driver-car {
+      color: #666;
+    }
+
+    .driver-rating {
+      color: #f59e0b;
+      font-weight: 600;
+    }
+
+    .driver-plate {
+      color: #666;
+      font-size: 13px;
+    }
+
+    .driver-phone {
+      color: #4361ee;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    /* Driver Info Modal */
+    .driver-info-modal {
+      text-align: center;
+    }
+
+    .driver-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background-color: #4361ee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 32px;
+      margin: 0 auto 15px;
+    }
+
+    .driver-info-name {
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .driver-info-details {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .driver-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+    }
+
+    .driver-info-label {
+      color: #666;
+      font-weight: 500;
+    }
+
+    .driver-info-value {
+      color: #333;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        height: 50%;
+        border-right: none;
+        border-bottom: 1px solid #eaeaea;
+      }
+      
+      .map-container {
+        height: 50%;
+      }
+      
+      .input-tooltip {
+        font-size: 12px;
+        padding: 6px 10px;
+        top: -35px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <div class="sidebar">
+      <button class="return-button" id="return-button">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      
+      <h1 id="ride-booking-title">Ride Booking</h1>
+      <p class="subtitle">Enter your pickup and destination locations to book a ride</p>
+      
+      <div class="input-group">
+        <label for="pickup-input"><i class="fas fa-map-marker-alt"></i> Pickup Location</label>
+        <div class="input-wrapper">
+          <input type="text" id="pickup-input">
+          <div class="input-tooltip" id="pickup-tooltip">Please fill out this field</div>
+        </div>
+      </div>
+      
+      <div class="input-group">
+        <label for="destination-input"><i class="fas fa-flag-checkered"></i> Destination</label>
+        <div class="input-wrapper">
+          <input type="text" id="destination-input">
+          <div class="input-tooltip" id="destination-tooltip">Please fill out this field</div>
+        </div>
+      </div>
+      
+      <div class="input-group">
+        <label for="booking-date"><i class="fas fa-calendar"></i> Booking Date</label>
+        <input type="date" id="booking-date">
+      </div>
+      
+      <div class="input-group">
+        <label for="booking-time"><i class="fas fa-clock"></i> Booking Time</label>
+        <input type="time" id="booking-time">
+      </div>
+      
+      <div class="payment-section">
+        <div class="payment-title">Payment Method</div>
+        <div class="payment-options">
+          <div class="payment-option selected" data-method="card">
+            <div class="payment-icon"><i class="fas fa-credit-card"></i></div>
+            <div>Card</div>
+          </div>
+          <div class="payment-option" data-method="cash">
+            <div class="payment-icon"><i class="fas fa-money-bill-wave"></i></div>
+            <div>Cash</div>
+          </div>
+        </div>
+        
+        <div class="card-details" id="card-details">
+          <div class="input-group">
+            <label for="card-number">Card Number</label>
+            <input type="text" id="card-number" placeholder="1234 5678 9012 3456">
+          </div>
+          <div class="input-group">
+            <label for="cardholder-name">Cardholder Name</label>
+            <input type="text" id="cardholder-name" placeholder="John Doe">
+          </div>
+        </div>
+      </div>
+      
+      <!-- First row of buttons -->
+      <div class="button-group">
+        <button class="btn-info" id="drivers-btn">
+          <i class="fas fa-car"></i> See Drivers
+        </button>
+        <button class="btn-success" id="fare-btn">
+          <i class="fas fa-money-bill"></i> Estimate Fare & Set Route
+        </button>
+      </div>
+      
+      <!-- Second row of buttons -->
+      <div class="button-group-row">
+        <button class="btn-secondary" id="clear-btn">
+          <i class="fas fa-times"></i> Clear
+        </button>
+      </div>
+      
+      <div class="fare-section" id="fare-section">
+        <div class="fare-title">Fare Estimate</div>
+        <div class="fare-breakdown">
+          <div class="fare-row">
+            <span>Base Fare</span>
+            <span id="base-fare">RM 1.50</span>
+          </div>
+          <div class="fare-row">
+            <span>Distance Fare</span>
+            <span id="distance-fare">RM 0.00</span>
+          </div>
+          <div class="fare-row">
+            <span>Time Fare</span>
+            <span id="time-fare">RM 0.00</span>
+          </div>
+          <div class="fare-row">
+            <span>Service Fee</span>
+            <span id="service-fee">RM 0.50</span>
+          </div>
+        </div>
+        <div class="fare-total">
+          <span>Total</span>
+          <span id="total-fare">RM 2.00</span>
+        </div>
+      </div>
+      
+      <div class="drivers-section" id="drivers-section">
+        <div class="drivers-title">Available Drivers</div>
+        <div class="drivers-list" id="drivers-list">
+          <!-- Driver cards will be dynamically added here -->
+        </div>
+      </div>
+      
+      <div class="booking-status" id="booking-status">
+        <div class="status-header">
+          <div class="status-dot booked"></div>
+          <div class="status-text">Ride Booked Successfully!</div>
+        </div>
+        <div class="booking-details">
+          <div class="booking-row">
+            <span class="booking-label">Booking Date</span>
+            <span class="booking-value" id="booking-date-display">--</span>
+          </div>
+          <div class="booking-row">
+            <span class="booking-label">Booking Time</span>
+            <span class="booking-value" id="booking-time-display">--</span>
+          </div>
+          <div class="booking-row">
+            <span class="booking-label">Estimated Arrival</span>
+            <span class="booking-value" id="eta-time">--</span>
+          </div>
+          <div class="booking-row">
+            <span class="booking-label">Total Fare</span>
+            <span class="booking-value" id="booking-total-fare">--</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="confirm-btn">
+          <i class="fas fa-check"></i> Confirm Booking
+        </button>
+      </div>
+    </div>
+    
+    <div class="map-container">
+      <div id="map"></div>
+    </div>
+  </div>
+
+  <!-- Error Modal -->
+  <div class="modal-overlay" id="error-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon error">
+          <i class="fas fa-exclamation"></i>
+        </div>
+        <div class="modal-title">Payment Error</div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-message" id="modal-message">
+          Please enter a valid 16-digit card number and cardholder name.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn" id="modal-ok-btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="success-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon success">
+          <i class="fas fa-check"></i>
+        </div>
+        <div class="modal-title">Booking Confirmed</div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-message" id="success-message">
+          Your ride has been booked successfully!
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn" id="success-ok-btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Warning Modal -->
+  <div class="modal-overlay" id="warning-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon warning">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="modal-title">Missing Information</div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-message" id="warning-message">
+          Please enter pickup location, destination, booking time.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn" id="warning-ok-btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Info Modal -->
+  <div class="modal-overlay" id="card-info-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon warning">
+          <i class="fas fa-credit-card"></i>
+        </div>
+        <div class="modal-title">Card Information Required</div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-message" id="card-info-message">
+          Please fill your card information before proceeding.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn" id="card-info-ok-btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Driver Selection Modal -->
+  <div class="modal-overlay" id="driver-selection-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon warning">
+          <i class="fas fa-car"></i>
+        </div>
+        <div class="modal-title">Driver Selection Required</div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-message" id="driver-selection-message">
+          Please select a driver before confirming your booking.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn" id="driver-selection-ok-btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Driver Info Modal -->
+  <div class="modal-overlay" id="driver-info-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon info">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="modal-title">Driver Information</div>
+      </div>
+      <div class="modal-body">
+        <div class="driver-info-modal" id="driver-info-content">
+          <!-- Driver info will be dynamically added here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn" id="driver-info-ok-btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Modal -->
+  <div class="modal-overlay" id="loading-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon">
+          <div class="loading"></div>
+        </div>
+        <div class="modal-title">Finding Route</div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-message" id="loading-message">
+          Please wait while we calculate the best route...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+// Global variables
+let map;
+let pickupMarker, dropoffMarker, driverMarker;
+let routeLayer;
+let selectedDriver = null;
+let currentBooking = null;
+let pickupLatLng = null;
+let dropoffLatLng = null;
+
+// Driver data
+const allDrivers = [
+    {
+        id: 1,
+        name: 'David Wong',
+        phone: '+60 15-982 3145',
+        car: 'Toyota Vios',
+        plate: 'ABC 1234',
+        rating: 4.8
+    },
+    {
+        id: 2,
+        name: 'Alice Tan',
+        phone: '+60 17-226 5599',
+        car: 'Proton X70',
+        plate: 'BKL 9988',
+        rating: 4.7
+    },
+    {
+        id: 3,
+        name: 'Sarah Tan',
+        phone: '+60 19-742 6601',
+        car: 'Toyota Camry',
+        plate: 'PQR 7890',
+        rating: 4.8
+    },
+    {
+        id: 4,
+        name: 'Kevin Lee',
+        phone: '+60 17-583 1294',
+        car: 'Honda HR-V',
+        plate: 'STU 5214',
+        rating: 4.4
+    },
+    {
+        id: 5,
+        name: 'Daniel Lim',
+        phone: '+60 18-631 4982',
+        car: 'Proton Saga',
+        plate: 'JKL 9900',
+        rating: 4.6
+    },
+    {
+        id: 6,
+        name: 'Michelle Tan',
+        phone: '+60 11-205 8733',
+        car: 'Toyota Hilux',
+        plate: 'KNO 1122',
+        rating: 4.7
+    }
+];
+
+// Initialize the application
+document.addEventListener('DOMContentLoaded', function() {
+    initializeMap();
+    setupEventListeners();
+    setDefaultDateTime();
+});
+
+// Initialize the map
+function initializeMap() {
+    // Default coordinates (Kuala Lumpur, Malaysia)
+    const defaultLat = 3.1390;
+    const defaultLng = 101.6869;
+    
+    // Create the map
+    map = L.map('map').setView([defaultLat, defaultLng], 13);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+}
+
+// Set default date and time
+function setDefaultDateTime() {
+    const now = new Date();
+    
+    // Format date as YYYY-MM-DD
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    document.getElementById('booking-date').value = `${year}-${month}-${day}`;
+    
+    // Format time as HH:MM
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('booking-time').value = `${hours}:${minutes}`;
+}
+
+// Setup all event listeners
+function setupEventListeners() {
+    // Return button - navigate to newhomepage.html
+    document.getElementById('return-button').addEventListener('click', function() {
+        window.location.href = 'newhomepage.html';
+    });
+
+    // Ride booking title - refresh the page
+    document.getElementById('ride-booking-title').addEventListener('click', function() {
+        location.reload();
+    });
+
+    // Payment options
+    document.querySelectorAll('.payment-option').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.payment-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            this.classList.add('selected');
+            
+            const method = this.getAttribute('data-method');
+            const cardDetails = document.getElementById('card-details');
+            
+            if (method === 'card') {
+                cardDetails.classList.add('active');
+            } else {
+                cardDetails.classList.remove('active');
+            }
+        });
+    });
+
+    // See Drivers button
+    document.getElementById('drivers-btn').addEventListener('click', function() {
+        showDrivers();
+    });
+
+    // Estimate Fare & Set Route button
+    document.getElementById('fare-btn').addEventListener('click', function() {
+        estimateFareAndSetRoute();
+    });
+
+    // Clear button
+    document.getElementById('clear-btn').addEventListener('click', function() {
+        resetBooking();
+    });
+
+    // Confirm Booking button
+    document.getElementById('confirm-btn').addEventListener('click', function() {
+        confirmBooking();
+    });
+
+    // Modal buttons
+    document.getElementById('modal-ok-btn').addEventListener('click', function() {
+        document.getElementById('error-modal').classList.remove('active');
+    });
+
+    // Success modal OK button - navigate to history.html with new booking
+    document.getElementById('success-ok-btn').addEventListener('click', function() {
+        document.getElementById('success-modal').classList.remove('active');
+        // Navigate to history.html with the new booking ID
+        if (currentBooking && currentBooking.id) {
+            window.location.href = `history.html?newBooking=true&bookingId=${currentBooking.id}`;
+        } else {
+            window.location.href = 'history.html?newBooking=true';
+        }
+    });
+
+    document.getElementById('warning-ok-btn').addEventListener('click', function() {
+        document.getElementById('warning-modal').classList.remove('active');
+    });
+
+    document.getElementById('card-info-ok-btn').addEventListener('click', function() {
+        document.getElementById('card-info-modal').classList.remove('active');
+    });
+
+    document.getElementById('driver-selection-ok-btn').addEventListener('click', function() {
+        document.getElementById('driver-selection-modal').classList.remove('active');
+    });
+
+    document.getElementById('driver-info-ok-btn').addEventListener('click', function() {
+        document.getElementById('driver-info-modal').classList.remove('active');
+    });
+
+    // Input validation and tooltips
+    setupInputTooltips();
+    
+    // Card validation
+    document.getElementById('card-number').addEventListener('input', function() {
+        validateCardNumber(this);
+    });
+}
+
+// Setup input tooltips
+function setupInputTooltips() {
+    const inputs = [
+        { id: 'pickup-input', tooltipId: 'pickup-tooltip' },
+        { id: 'destination-input', tooltipId: 'destination-tooltip' }
+    ];
+    
+    inputs.forEach(input => {
+        const inputElement = document.getElementById(input.id);
+        const tooltip = document.getElementById(input.tooltipId);
+        
+        // Show tooltip on mouseenter (hover)
+        inputElement.addEventListener('mouseenter', function() {
+            if (this.value.trim() === '') {
+                tooltip.classList.add('show');
+            }
+        });
+        
+        // Hide tooltip on mouseleave
+        inputElement.addEventListener('mouseleave', function() {
+            tooltip.classList.remove('show');
+        });
+        
+        // Validate input on input
+        inputElement.addEventListener('input', function() {
+            validateInput(this, input.tooltipId);
+        });
+    });
+}
+
+// Validate input fields
+function validateInput(input, tooltipId) {
+    const tooltip = document.getElementById(tooltipId);
+    
+    if (input.value.trim() === '') {
+        input.classList.add('error');
+    } else {
+        input.classList.remove('error');
+    }
+}
+
+// Validate card number
+function validateCardNumber(input) {
+    // Remove non-digit characters
+    let cardNumber = input.value.replace(/\D/g, '');
+    
+    // Format with spaces every 4 digits
+    if (cardNumber.length > 0) {
+        cardNumber = cardNumber.match(/.{1,4}/g).join(' ');
+    }
+    
+    input.value = cardNumber;
+    
+    // Validate length (16 digits)
+    const digitsOnly = cardNumber.replace(/\s/g, '');
+    if (digitsOnly.length === 16) {
+        input.classList.remove('error');
+    } else {
+        input.classList.add('error');
+    }
+}
+
+// Show available drivers (randomly select 4)
+function showDrivers() {
+    const pickupInput = document.getElementById('pickup-input');
+    const destinationInput = document.getElementById('destination-input');
+    const bookingTime = document.getElementById('booking-time');
+    
+    // Validate inputs
+    if (!pickupInput.value.trim() || !destinationInput.value.trim() || !bookingTime.value) {
+        showWarningModal('Please enter pickup location, destination, booking time.');
+        return;
+    }
+    
+    // Show loading modal
+    document.getElementById('loading-modal').classList.add('active');
+    
+    // Simulate API call to get drivers
+    setTimeout(() => {
+        document.getElementById('loading-modal').classList.remove('active');
+        
+        // Randomly select 4 drivers
+        const randomDrivers = getRandomDrivers(4);
+        
+        // Populate drivers list
+        const driversList = document.getElementById('drivers-list');
+        driversList.innerHTML = '';
+        
+        randomDrivers.forEach(driver => {
+            const driverCard = document.createElement('div');
+            driverCard.className = 'driver-card';
+            driverCard.setAttribute('data-id', driver.id);
+            
+            driverCard.innerHTML = `
+                <div class="driver-name">${driver.name}</div>
+                <div class="driver-details">
+                    <div class="driver-car">${driver.car} • <span class="driver-rating">★ ${driver.rating}</span></div>
+                    <div class="driver-plate">Plate: ${driver.plate}</div>
+                    <div class="driver-phone">${driver.phone}</div>
+                </div>
+            `;
+            
+            driverCard.addEventListener('click', function() {
+                document.querySelectorAll('.driver-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                selectedDriver = driver;
+                
+                // Show driver info modal
+                showDriverInfoModal(driver);
+            });
+            
+            driversList.appendChild(driverCard);
+        });
+        
+        // Show drivers section
+        document.getElementById('drivers-section').classList.add('active');
+        
+        // Scroll to drivers section
+        document.getElementById('drivers-section').scrollIntoView({ behavior: 'smooth' });
+    }, 1500);
+}
+
+// Show driver info modal
+function showDriverInfoModal(driver) {
+    const driverInfoContent = document.getElementById('driver-info-content');
+    
+    driverInfoContent.innerHTML = `
+        <div class="driver-avatar">${driver.name.charAt(0)}</div>
+        <div class="driver-info-name">${driver.name}</div>
+        <div class="driver-info-details">
+            <div class="driver-info-row">
+                <span class="driver-info-label">Vehicle:</span>
+                <span class="driver-info-value">${driver.car}</span>
+            </div>
+            <div class="driver-info-row">
+                <span class="driver-info-label">Plate Number:</span>
+                <span class="driver-info-value">${driver.plate}</span>
+            </div>
+            <div class="driver-info-row">
+                <span class="driver-info-label">Rating:</span>
+                <span class="driver-info-value">★ ${driver.rating}</span>
+            </div>
+            <div class="driver-info-row">
+                <span class="driver-info-label">Phone:</span>
+                <span class="driver-info-value">${driver.phone}</span>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('driver-info-modal').classList.add('active');
+}
+
+// Get random drivers from the list
+function getRandomDrivers(count) {
+    const shuffled = [...allDrivers].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+}
+
+// Estimate fare and set route
+function estimateFareAndSetRoute() {
+    const pickupInput = document.getElementById('pickup-input');
+    const destinationInput = document.getElementById('destination-input');
+    const bookingTime = document.getElementById('booking-time');
+    
+    // Validate inputs
+    if (!pickupInput.value.trim() || !destinationInput.value.trim() || !bookingTime.value) {
+        showWarningModal('Please enter pickup location, destination, booking time.');
+        return;
+    }
+    
+    // Show loading modal
+    document.getElementById('loading-modal').classList.add('active');
+    
+    // Geocode addresses to get coordinates
+    Promise.all([
+        geocodeAddress(pickupInput.value),
+        geocodeAddress(destinationInput.value)
+    ]).then(results => {
+        const [startPoint, endPoint] = results;
+        
+        if (!startPoint || !endPoint) {
+            throw new Error('Could not geocode addresses');
+        }
+        
+        // Store coordinates for later use
+        pickupLatLng = startPoint;
+        dropoffLatLng = endPoint;
+        
+        // Add markers to map
+        addMarkersToMap(startPoint, endPoint);
+        
+        // Calculate real route using OSRM API
+        return calculateRealRoute(startPoint, endPoint);
+    }).then(routeData => {
+        document.getElementById('loading-modal').classList.remove('active');
+        
+        // Calculate fare based on route distance and time (cheaper rates)
+        const baseFare = 1.50;
+        const distanceKm = routeData.distance / 1000; // Convert to km
+        const timeMinutes = routeData.duration / 60; // Convert to minutes
+        
+        const distanceFare = (distanceKm * 0.8).toFixed(2); // Reduced from 1.5 to 0.8
+        const timeFare = (timeMinutes * 0.1).toFixed(2); // Reduced from 0.2 to 0.1
+        const serviceFee = 0.50; // Reduced from 1.00 to 0.50
+        const totalFare = (parseFloat(baseFare) + parseFloat(distanceFare) + parseFloat(timeFare) + parseFloat(serviceFee)).toFixed(2);
+        
+        // Update fare display
+        document.getElementById('base-fare').textContent = `RM ${baseFare}`;
+        document.getElementById('distance-fare').textContent = `RM ${distanceFare}`;
+        document.getElementById('time-fare').textContent = `RM ${timeFare}`;
+        document.getElementById('service-fee').textContent = `RM ${serviceFee}`;
+        document.getElementById('total-fare').textContent = `RM ${totalFare}`;
+        
+        // Show fare section
+        document.getElementById('fare-section').classList.add('active');
+        
+        // Draw real route on map
+        drawRealRoute(routeData);
+        
+        // Show booking status
+        document.getElementById('booking-status').classList.add('active');
+        
+        // Update booking status with current data
+        document.getElementById('booking-date-display').textContent = document.getElementById('booking-date').value;
+        document.getElementById('booking-time-display').textContent = document.getElementById('booking-time').value;
+        document.getElementById('eta-time').textContent = `${Math.floor(Math.random() * 10) + 5} minutes`;
+        document.getElementById('booking-total-fare').textContent = `RM ${totalFare}`;
+        
+        // Scroll to booking status
+        document.getElementById('booking-status').scrollIntoView({ behavior: 'smooth' });
+    }).catch(error => {
+        document.getElementById('loading-modal').classList.remove('active');
+        console.error('Error calculating route:', error);
+        showWarningModal('Could not find route. Please check your addresses and try again.');
+    });
+}
+
+// Geocode address to coordinates
+function geocodeAddress(address) {
+    return fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`)
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.length > 0) {
+                return {
+                    lat: parseFloat(data[0].lat),
+                    lng: parseFloat(data[0].lon)
+                };
+            } else {
+                return null;
+            }
+        })
+        .catch(error => {
+            console.error('Error geocoding address:', error);
+            return null;
+        });
+}
+
+// Add markers to map
+function addMarkersToMap(startPoint, endPoint) {
+    // Remove existing markers
+    if (pickupMarker) {
+        map.removeLayer(pickupMarker);
+    }
+    if (dropoffMarker) {
+        map.removeLayer(dropoffMarker);
+    }
+    
+    // Add pickup marker
+    pickupMarker = L.marker(startPoint, {
+        icon: L.divIcon({
+            className: 'pickup-marker',
+            html: '<i class="fas fa-map-marker-alt" style="color: white; font-size: 12px;"></i>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 30]
+        })
+    }).addTo(map);
+    
+    // Add dropoff marker
+    dropoffMarker = L.marker(endPoint, {
+        icon: L.divIcon({
+            className: 'dropoff-marker',
+            html: '<i class="fas fa-flag-checkered" style="color: white; font-size: 12px;"></i>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 30]
+        })
+    }).addTo(map);
+}
+
+// Calculate real route using OSRM API
+function calculateRealRoute(start, end) {
+    const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson`;
+    
+    return fetch(osrmUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.routes && data.routes.length > 0) {
+                const route = data.routes[0];
+                return {
+                    geometry: route.geometry,
+                    distance: route.distance,
+                    duration: route.duration
+                };
+            } else {
+                throw new Error('No route found');
+            }
+        });
+}
+
+// Draw real route on map
+function drawRealRoute(routeData) {
+    // Remove existing route
+    if (routeLayer) {
+        map.removeLayer(routeLayer);
+    }
+    
+    // Create polyline from route geometry
+    routeLayer = L.geoJSON(routeData.geometry, {
+        style: {
+            color: '#4361ee',
+            weight: 5,
+            opacity: 0.7
+        }
+    }).addTo(map);
+    
+    // Fit map to show the route
+    map.fitBounds(routeLayer.getBounds());
+}
+
+// Confirm booking
+function confirmBooking() {
+    // Validate required fields
+    const pickupInput = document.getElementById('pickup-input');
+    const destinationInput = document.getElementById('destination-input');
+    const bookingTime = document.getElementById('booking-time');
+    
+    if (!pickupInput.value.trim() || !destinationInput.value.trim() || !bookingTime.value) {
+        showWarningModal('Please complete all required fields.');
+        return;
+    }
+    
+    // Validate payment method
+    const paymentMethod = document.querySelector('.payment-option.selected').getAttribute('data-method');
+    
+    if (paymentMethod === 'card') {
+        const cardNumber = document.getElementById('card-number').value.replace(/\s/g, '');
+        const cardholderName = document.getElementById('cardholder-name').value.trim();
+        
+        if (cardNumber.length !== 16 || !cardholderName) {
+            showCardInfoModal();
+            return;
+        }
+    }
+    
+    // Validate driver selection
+    if (!selectedDriver) {
+        showDriverSelectionModal();
+        return;
+    }
+    
+    // Generate booking ID
+    const bookingId = 'BK' + Math.floor(1000 + Math.random() * 9000);
+    
+    // Create booking object
+    currentBooking = {
+        id: bookingId,
+        pickup: pickupInput.value,
+        destination: destinationInput.value,
+        date: document.getElementById('booking-date').value,
+        time: bookingTime.value,
+        paymentMethod: paymentMethod,
+        driver: selectedDriver,
+        fare: document.getElementById('total-fare').textContent,
+        eta: `${Math.floor(Math.random() * 10) + 5} minutes`,
+        status: 'upcoming'
+    };
+    
+    // Save booking to localStorage (simulating database)
+    saveBookingToHistory(currentBooking);
+    
+    // Update booking status display
+    document.getElementById('booking-date-display').textContent = currentBooking.date;
+    document.getElementById('booking-time-display').textContent = currentBooking.time;
+    document.getElementById('eta-time').textContent = currentBooking.eta;
+    document.getElementById('booking-total-fare').textContent = currentBooking.fare;
+    
+    // Show booking status
+    document.getElementById('booking-status').classList.add('active');
+    
+    // Add driver marker to map
+    addDriverMarker();
+    
+    // Scroll to booking status
+    document.getElementById('booking-status').scrollIntoView({ behavior: 'smooth' });
+    
+    // Show success modal
+    showSuccessModal('Your ride has been booked successfully!');
+}
+
+// 修改 ride booking 页面中的 saveBookingToHistory 函数
+function saveBookingToHistory(booking) {
+  // 获取现有的预订记录
+  const existingBookings = JSON.parse(localStorage.getItem('jycarBookings') || '[]');
+  
+  // 创建兼容的数据结构
+  const historyBooking = {
+    id: booking.id,
+    date: booking.date,
+    time: booking.time,
+    status: booking.status,
+    from: booking.pickup,  // 映射 pickup 到 from
+    to: booking.destination, // 映射 destination 到 to
+    price: parseFloat(booking.fare.replace('RM ', '')),
+    driver: {
+      name: booking.driver.name,
+      avatar: booking.driver.name.charAt(0).toUpperCase(),
+      vehicle: booking.driver.car,
+      rating: booking.driver.rating
+    },
+    payment: {
+      method: booking.paymentMethod,
+      status: 'Paid',
+      baseFare: 1.50,
+      distanceCharge: parseFloat(booking.fare.replace('RM ', '')) - 2.00,
+      timeCharge: 0.50
+    }
+  };
+  
+  // 添加新的预订记录
+  existingBookings.unshift(historyBooking);
+  
+  // 保存回 localStorage
+  localStorage.setItem('jycarBookings', JSON.stringify(existingBookings));
+  
+  console.log('Booking saved to history:', historyBooking);
+}
+
+// Add driver marker to map
+function addDriverMarker() {
+    // Remove existing driver marker
+    if (driverMarker) {
+        map.removeLayer(driverMarker);
+    }
+    
+    // Get pickup location or use map center
+    const center = pickupLatLng || map.getBounds().getCenter();
+    
+    // Add driver marker slightly offset from pickup
+    const driverLat = center.lat - 0.005;
+    const driverLng = center.lng - 0.005;
+    
+    driverMarker = L.marker([driverLat, driverLng], {
+        icon: L.divIcon({
+            className: 'driver-marker',
+            html: '<i class="fas fa-car" style="color: white; font-size: 12px;"></i>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 30]
+        })
+    }).addTo(map);
+    
+    // Add popup with driver info
+    driverMarker.bindPopup(`
+        <div style="text-align: center;">
+            <strong>${selectedDriver.name}</strong><br>
+            ${selectedDriver.car} (${selectedDriver.plate})<br>
+            ★ ${selectedDriver.rating}<br>
+            ETA: ${currentBooking.eta}
+        </div>
+    `).openPopup();
+}
+
+// Reset booking
+function resetBooking() {
+    // Clear input fields
+    document.getElementById('pickup-input').value = '';
+    document.getElementById('destination-input').value = '';
+    document.getElementById('booking-time').value = '';
+    
+    // Reset payment to card
+    document.querySelectorAll('.payment-option').forEach(opt => {
+        opt.classList.remove('selected');
+    });
+    document.querySelector('.payment-option[data-method="card"]').classList.add('selected');
+    document.getElementById('card-details').classList.add('active');
+    
+    // Clear card details
+    document.getElementById('card-number').value = '';
+    document.getElementById('cardholder-name').value = '';
+    
+    // Hide sections
+    document.getElementById('fare-section').classList.remove('active');
+    document.getElementById('drivers-section').classList.remove('active');
+    document.getElementById('booking-status').classList.remove('active');
+    
+    // Remove markers from map
+    if (pickupMarker) {
+        map.removeLayer(pickupMarker);
+        pickupMarker = null;
+    }
+    
+    if (dropoffMarker) {
+        map.removeLayer(dropoffMarker);
+        dropoffMarker = null;
+    }
+    
+    if (driverMarker) {
+        map.removeLayer(driverMarker);
+        driverMarker = null;
+    }
+    
+    if (routeLayer) {
+        map.removeLayer(routeLayer);
+        routeLayer = null;
+    }
+    
+    // Reset coordinates
+    pickupLatLng = null;
+    dropoffLatLng = null;
+    
+    // Reset selected driver
+    selectedDriver = null;
+    currentBooking = null;
+    
+    // Reset default date and time
+    setDefaultDateTime();
+}
+
+// Modal functions
+function showErrorModal(message) {
+    document.getElementById('modal-message').textContent = message;
+    document.getElementById('error-modal').classList.add('active');
+}
+
+function showSuccessModal(message) {
+    document.getElementById('success-message').textContent = message;
+    document.getElementById('success-modal').classList.add('active');
+}
+
+function showWarningModal(message) {
+    document.getElementById('warning-message').textContent = message;
+    document.getElementById('warning-modal').classList.add('active');
+}
+
+function showCardInfoModal() {
+    document.getElementById('card-info-modal').classList.add('active');
+}
+
+function showDriverSelectionModal() {
+    document.getElementById('driver-selection-modal').classList.add('active');
+}
+  </script>
+</body>
+</html>

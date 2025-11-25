@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+        
+        /* Return Button */
+        .return-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .return-button:hover {
+            background: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .return-button i {
+            font-size: 20px;
+            color: #4a6ee0;
+        }
+        
+        .container {
+            display: flex;
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+            position: relative;
+        }
+        
+        .welcome-section {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(74, 110, 224, 0.9) 0%, rgba(106, 17, 203, 0.9) 100%);
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .welcome-section > * {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .welcome-section h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-section h2 {
+            font-size: 1.5rem;
+            font-weight: 400;
+            margin-bottom: 30px;
+        }
+        
+        .welcome-section p {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .features {
+            list-style-type: none;
+        }
+        
+        .features li {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .features i {
+            margin-right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 20px 0;
+        }
+        
+        .login-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.7);
+        }
+        
+        .login-section h3 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #2a5298;
+        }
+        
+        .login-section p {
+            margin-bottom: 25px;
+            color: #666;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(221, 221, 221, 0.8);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .form-control:focus {
+            border-color: #4a6ee0;
+            box-shadow: 0 0 0 2px rgba(74, 110, 224, 0.2);
+            outline: none;
+            background: white;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #4a6ee0;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #3a5ec0;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        /* Tooltip styles for input fields - Same as homepage */
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .input-tooltip {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            white-space: nowrap;
+            z-index: 100;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .input-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 20px;
+            border-width: 6px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+
+        .input-tooltip.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .welcome-section, .login-section {
+                padding: 30px;
+            }
+
+            .return-button {
+                top: 10px;
+                left: 10px;
+                width: 40px;
+                height: 40px;
+            }
+
+            .return-button i {
+                font-size: 16px;
+            }
+
+            .input-tooltip {
+                font-size: 12px;
+                padding: 6px 10px;
+                top: -35px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Return Button -->
+    <button class="return-button" onclick="goBack()">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h1>Admin Panel</h1>
+            <h2>Welcome Back</h2>
+            <p>Sign in to access the admin dashboard and manage your system efficiently.</p>
+            
+            <ul class="features">
+                <li><i class="fas fa-users"></i> Manage Users & Permissions</li>
+                <li><i class="fas fa-chart-bar"></i> View Analytics & Reports</li>
+                <li><i class="fas fa-cog"></i> System Configuration</li>
+            </ul>
+            
+            <div class="divider"></div>
+            
+            <p>Secure access to your administrative tools and system management features.</p>
+        </div>
+        
+        <div class="login-section">
+            <h3>Admin Sign In</h3>
+            <p>Enter your credentials to access the dashboard</p>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" class="form-control" placeholder="Enter your username" required>
+                        <div class="input-tooltip" id="username-tooltip">Please fill out this field</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                        <div class="input-tooltip" id="password-tooltip">Please fill out this field</div>
+                    </div>
+                </div>
+                
+                <div class="error-message" id="errorMessage">
+                    Invalid username or password. Please try again.
+                </div>
+                
+                <button type="submit" class="btn">Sign In</button>
+            </form>
+            
+            <div class="footer">
+                2025 Admin Panel. All rights reserved.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            // Redirect to homepage.html
+            window.location.href = 'homepage.html';
+        }
+
+        // Tooltip functionality
+        function setupTooltips() {
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const usernameTooltip = document.getElementById('username-tooltip');
+            const passwordTooltip = document.getElementById('password-tooltip');
+            
+            // Show tooltip on hover for username (only if empty)
+            usernameInput.addEventListener('mouseenter', function() {
+                if (!this.value.trim()) {
+                    usernameTooltip.classList.add('show');
+                }
+            });
+            
+            // Hide tooltip when mouse leaves username
+            usernameInput.addEventListener('mouseleave', function() {
+                usernameTooltip.classList.remove('show');
+            });
+            
+            // Hide tooltip when username input gets focus
+            usernameInput.addEventListener('focus', function() {
+                usernameTooltip.classList.remove('show');
+            });
+            
+            // Show tooltip on hover for password (only if empty)
+            passwordInput.addEventListener('mouseenter', function() {
+                if (!this.value.trim()) {
+                    passwordTooltip.classList.add('show');
+                }
+            });
+            
+            // Hide tooltip when mouse leaves password
+            passwordInput.addEventListener('mouseleave', function() {
+                passwordTooltip.classList.remove('show');
+            });
+            
+            // Hide tooltip when password input gets focus
+            passwordInput.addEventListener('focus', function() {
+                passwordTooltip.classList.remove('show');
+            });
+            
+            // Also hide tooltips when user starts typing
+            usernameInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    usernameTooltip.classList.remove('show');
+                }
+            });
+            
+            passwordInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    passwordTooltip.classList.remove('show');
+                }
+            });
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // Hide error message initially
+            errorMessage.style.display = 'none';
+            
+            // Real username and password validation
+            if (username === 'admin' && password === 'admin') {
+                // Show loading state
+                const btn = document.querySelector('.btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+                btn.disabled = true;
+                
+                // Simulate authentication process
+                setTimeout(() => {
+                    // Redirect to Dashboard.html after successful login
+                    window.location.href = 'Dashboard.html';
+                }, 1000);
+            } else {
+                // Show error message
+                errorMessage.style.display = 'block';
+                
+                // Clear password field
+                document.getElementById('password').value = '';
+                
+                // Shake animation for error
+                const form = document.getElementById('loginForm');
+                form.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    form.style.animation = '';
+                }, 500);
+            }
+        });
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize tooltips when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            setupTooltips();
+        });
+    </script>
+</body>
+</html>

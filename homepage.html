@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>JYcar — Go anywhere</title>
+  <style>
+    :root {
+      --black: #000;
+      --white: #fff;
+      --muted: #666;
+      --card: #fff;
+      --accent: #111;
+      --primary: #0066cc;
+      --background: #f5f5f7;
+    }
+
+    * { 
+      box-sizing: border-box; 
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      color: var(--accent);
+      background: var(--background);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.45;
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        linear-gradient(rgba(245, 245, 247, 0.85), rgba(245, 245, 247, 0.9)),
+        url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2070&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -1;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 5%;
+      background: var(--black);
+      color: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      width: 100%;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 30px;
+      letter-spacing: 0.4px;
+      cursor: pointer; /* 添加指针样式表示可点击 */
+      transition: all 0.3s ease; /* 添加过渡效果 */
+    }
+
+    .logo:hover {
+      opacity: 0.8; /* 悬停时透明度变化 */
+      transform: scale(1.05); /* 悬停时轻微放大 */
+    }
+
+    nav { display: none; }
+
+    .actions a {
+      display: inline-block;
+      margin-left: 10px;
+      padding: 8px 14px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .actions a.signin,
+    .actions a.signup {
+      color: var(--black);
+      background: var(--white);
+    }
+
+    .actions a:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 520px;
+      gap: 36px;
+      align-items: center;
+      padding: 48px;
+      max-width: 1200px;
+      margin: 28px auto;
+    }
+
+    .hero-left h1 {
+      margin: 0 0 14px;
+      font-size: 36px;
+      line-height: 1.05;
+      font-weight: 700;
+    }
+
+    .hero-left p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(15, 15, 15, 0.04);
+    }
+
+    .search-form .row {
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .search-form input[type="text"],
+    .search-form input[type="date"],
+    .search-form input[type="time"] {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid #e1e3e6;
+      font-size: 16px;
+      background: var(--white);
+      transition: all 0.3s ease;
+      color: var(--accent);
+      outline: none;
+    }
+
+    /* Style for date and time inputs to show placeholder */
+    .search-form input[type="date"]:not(:focus):invalid,
+    .search-form input[type="time"]:not(:focus):invalid {
+      color: #999;
+    }
+
+    .search-form input[type="date"]:invalid::before,
+    .search-form input[type="time"]:invalid::before {
+      content: attr(placeholder);
+      color: #999;
+    }
+
+    .search-form input[type="date"]:focus::before,
+    .search-form input[type="time"]:focus::before,
+    .search-form input[type="date"]:valid::before,
+    .search-form input[type="time"]:valid::before {
+      content: "";
+    }
+
+    .search-form input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .search-cta {
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: var(--white);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      font-size: 17px;
+      box-shadow: 0 5px 15px rgba(0, 102, 204, 0.4);
+      letter-spacing: 0.5px;
+    }
+
+    .btn:hover {
+      background: #0052a3;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 102, 204, 0.5);
+    }
+
+    .btn.primary { background: var(--primary); }
+
+    .hero-right {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    .hero-right img {
+      width: 105%;
+      height: 500px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.08);
+    }
+
+    .site-footer {
+      width: 100%;
+      padding: 28px 5%;
+      border-top: 1px solid #333;
+      color: #ccc;
+      text-align: center;
+      font-size: 13px;
+      background: var(--black);
+      margin-top: auto;
+    }
+
+    /* Tooltip styles */
+    .tooltip {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: #333;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      white-space: nowrap;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 20px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: #333 transparent transparent transparent;
+    }
+
+    .tooltip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Updated Popup Styles to match login page */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .popup-box {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(20px);
+      padding: 40px;
+      border-radius: 24px;
+      text-align: center;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
+      max-width: 400px;
+      width: 90%;
+      animation: fadeIn 0.3s ease;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* Enhanced border glow effect */
+    .popup-box::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, #0066cc, #4da6ff, #0066cc);
+      border-radius: 26px;
+      z-index: -1;
+      opacity: 0.4;
+      animation: borderGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes borderGlow {
+      0% {
+        opacity: 0.4;
+      }
+      100% {
+        opacity: 0.7;
+      }
+    }
+
+    .popup-box h2 {
+      margin-top: 0;
+      color: #fff;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .popup-box p {
+      color: rgba(255, 255, 255, 0.95);
+      margin-bottom: 25px;
+      font-size: 16px;
+      line-height: 1.5;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .popup-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 25px;
+      justify-content: center;
+    }
+
+    .popup-btn {
+      padding: 16px 24px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      flex: 1;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .popup-btn.primary {
+      background: #0066cc;
+      color: white;
+      box-shadow: 0 5px 15px rgba(0, 102, 204, 0.4);
+    }
+
+    .popup-btn.secondary {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+
+    .popup-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 102, 204, 0.5);
+    }
+
+    .popup-btn:active {
+      transform: translateY(-1px);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Suggestions dropdown */
+    .suggestions {
+      position: absolute;
+      background: white;
+      border: 1px solid #e1e3e6;
+      border-radius: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      width: 100%;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      display: none;
+    }
+
+    .suggestion-item {
+      padding: 12px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 14px;
+    }
+
+    .suggestion-item:hover {
+      background: #f5f5f7;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .input-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding: 28px; }
+      .hero-right { order: -1; }
+      .hero-right img {
+        height: 350px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      header { padding: 12px 5%; }
+      .actions a { padding: 7px 10px; font-size: 13px; }
+      .hero-left h1 { font-size: 28px; }
+      .popup-box {
+        padding: 30px 25px;
+      }
+      .popup-buttons {
+        flex-direction: column;
+      }
+      .hero-right img {
+        height: 250px;
+      }
+      .tooltip {
+        font-size: 12px;
+        padding: 6px 10px;
+        top: -35px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" id="jycar-logo">JYcar</div>
+    <nav aria-label="Main navigation"></nav>
+    <div class="actions">
+      <a href="sign in.html" class="signin">Sign In</a>
+      <a href="sign up.html" class="signup">Sign Up</a>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-left">
+      <h1 id="hero-title">Go anywhere with JYcar</h1>
+      <p>Fast rides, everyday prices — request a trip, get matched with a driver and be on your way.</p>
+
+      <div class="card search-form" role="search" aria-label="Find a ride">
+        <div class="row">
+          <div class="input-wrapper">
+            <input type="text" id="pickup-input" placeholder="Pick-up location" aria-label="Pick-up location">
+            <div class="tooltip" id="pickup-tooltip">Please fill out this field</div>
+            <div class="suggestions" id="pickup-suggestions"></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="input-wrapper">
+            <input type="text" id="destination-input" placeholder="Destination" aria-label="Destination">
+            <div class="tooltip" id="destination-tooltip">Please fill out this field</div>
+            <div class="suggestions" id="destination-suggestions"></div>
+          </div>
+        </div>
+        <div class="row">
+          <input type="date" id="booking-date" placeholder="Date" aria-label="Date">
+        </div>
+        <div class="row">
+          <input type="time" id="booking-time" placeholder="Time" aria-label="Time">
+        </div>
+
+        <div class="search-cta">
+          <button class="btn primary" id="see-prices-btn">See prices</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <img src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1470&q=80" alt="Modern car interior">
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>2025 JYcar. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Sample location data for suggestions
+    const locationSuggestions = [
+      "KLCC, Kuala Lumpur",
+      "Batu Caves, Selangor",
+      "Petaling Street, Kuala Lumpur",
+      "Central Market, Kuala Lumpur",
+      "Pavilion Kuala Lumpur",
+      "Suria KLCC",
+      "Mid Valley Megamall",
+      "One Utama Shopping Centre",
+      "Sunway Pyramid",
+      "Putrajaya Sentral",
+      "KL Sentral Station",
+      "Pudu Sentral",
+      "Kuala Lumpur International Airport (KLIA)",
+      "Subang Skypark Terminal",
+      "Universiti Malaya",
+      "Times Square, Kuala Lumpur",
+      "The Gardens Mall",
+      "IOI City Mall",
+      "Setia City Mall",
+      "Genting Highlands"
+    ];
+
+    // Tooltip functionality
+    function setupTooltips() {
+      const pickupInput = document.getElementById('pickup-input');
+      const destinationInput = document.getElementById('destination-input');
+      const pickupTooltip = document.getElementById('pickup-tooltip');
+      const destinationTooltip = document.getElementById('destination-tooltip');
+      
+      // Show tooltip on hover for pickup (only if empty)
+      pickupInput.addEventListener('mouseenter', function() {
+        if (!this.value.trim()) {
+          pickupTooltip.classList.add('show');
+        }
+      });
+      
+      // Hide tooltip when mouse leaves pickup
+      pickupInput.addEventListener('mouseleave', function() {
+        pickupTooltip.classList.remove('show');
+      });
+      
+      // Hide tooltip when pickup input gets focus
+      pickupInput.addEventListener('focus', function() {
+        pickupTooltip.classList.remove('show');
+      });
+      
+      // Show tooltip on hover for destination (only if empty)
+      destinationInput.addEventListener('mouseenter', function() {
+        if (!this.value.trim()) {
+          destinationTooltip.classList.add('show');
+        }
+      });
+      
+      // Hide tooltip when mouse leaves destination
+      destinationInput.addEventListener('mouseleave', function() {
+        destinationTooltip.classList.remove('show');
+      });
+      
+      // Hide tooltip when destination input gets focus
+      destinationInput.addEventListener('focus', function() {
+        destinationTooltip.classList.remove('show');
+      });
+      
+      // Also hide tooltips when user starts typing
+      pickupInput.addEventListener('input', function() {
+        if (this.value.trim()) {
+          pickupTooltip.classList.remove('show');
+        }
+      });
+      
+      destinationInput.addEventListener('input', function() {
+        if (this.value.trim()) {
+          destinationTooltip.classList.remove('show');
+        }
+      });
+    }
+
+    // Initialize date and time inputs
+    function initializeDateTime() {
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      
+      // Set default date to tomorrow
+      document.getElementById('booking-date').valueAsDate = tomorrow;
+      
+      // Set default time to current time + 1 hour
+      const nextHour = new Date(today);
+      nextHour.setHours(nextHour.getHours() + 1);
+      document.getElementById('booking-time').value = 
+        nextHour.getHours().toString().padStart(2, '0') + ':' + 
+        nextHour.getMinutes().toString().padStart(2, '0');
+    }
+
+    // Show suggestions for location inputs
+    function showSuggestions(input, suggestionsContainer) {
+      const value = input.value.toLowerCase();
+      if (value.length < 2) {
+        suggestionsContainer.style.display = 'none';
+        return;
+      }
+
+      const filtered = locationSuggestions.filter(location => 
+        location.toLowerCase().includes(value)
+      );
+
+      if (filtered.length === 0) {
+        suggestionsContainer.style.display = 'none';
+        return;
+      }
+
+      suggestionsContainer.innerHTML = filtered.map(location => 
+        `<div class="suggestion-item" data-value="${location}">${location}</div>`
+      ).join('');
+
+      suggestionsContainer.style.display = 'block';
+
+      // Add click event to suggestions
+      suggestionsContainer.querySelectorAll('.suggestion-item').forEach(item => {
+        item.addEventListener('click', () => {
+          input.value = item.getAttribute('data-value');
+          suggestionsContainer.style.display = 'none';
+        });
+      });
+    }
+
+    // Hide suggestions when clicking outside
+    function hideSuggestions() {
+      document.querySelectorAll('.suggestions').forEach(suggestions => {
+        suggestions.style.display = 'none';
+      });
+    }
+
+    // Validate form and calculate price
+    function calculatePrice() {
+      const pickup = document.getElementById('pickup-input').value.trim();
+      const destination = document.getElementById('destination-input').value.trim();
+      const date = document.getElementById('booking-date').value;
+      const time = document.getElementById('booking-time').value;
+
+      if (!pickup || !destination) {
+        showPopup('Please enter both pickup and destination locations.');
+        return;
+      }
+
+      if (!date || !time) {
+        showPopup('Please select both date and time.');
+        return;
+      }
+
+      // Simple price calculation based on distance (mock)
+      const basePrice = 5.00;
+      const distanceMultiplier = 0.5;
+      const price = (basePrice + (Math.random() * 20 * distanceMultiplier)).toFixed(2);
+
+      showPricePopup(`Estimated price: RM ${price}<br><br>From: ${pickup}<br>To: ${destination}<br>Date: ${date}<br>Time: ${time}`);
+    }
+
+    // Show price popup with two buttons
+    function showPricePopup(message) {
+      const popup = document.createElement('div');
+      popup.classList.add('popup-overlay');
+      popup.innerHTML = `
+        <div class="popup-box">
+          <h2>JYcar</h2>
+          <p>${message}</p>
+          <div class="popup-buttons">
+            <button class="popup-btn secondary" onclick="this.closest('.popup-overlay').remove()">Cancel</button>
+            <button class="popup-btn primary" onclick="redirectToSignIn()">Please Sign In</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(popup);
+    }
+
+    // Show regular popup with OK button
+    function showPopup(message) {
+      const popup = document.createElement('div');
+      popup.classList.add('popup-overlay');
+      popup.innerHTML = `
+        <div class="popup-box">
+          <h2>JYcar</h2>
+          <p>${message}</p>
+          <div class="popup-buttons">
+            <button class="popup-btn primary" onclick="this.closest('.popup-overlay').remove()">OK</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(popup);
+    }
+
+    // Redirect to sign in page
+    function redirectToSignIn() {
+      window.location.href = "sign in.html";
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      // Setup tooltips for both fields
+      setupTooltips();
+      
+      // Don't auto-initialize date and time to show placeholders
+      // initializeDateTime();
+
+      // Setup location input suggestions
+      const pickupInput = document.getElementById('pickup-input');
+      const destinationInput = document.getElementById('destination-input');
+      const pickupSuggestions = document.getElementById('pickup-suggestions');
+      const destinationSuggestions = document.getElementById('destination-suggestions');
+
+      pickupInput.addEventListener('input', () => showSuggestions(pickupInput, pickupSuggestions));
+      destinationInput.addEventListener('input', () => showSuggestions(destinationInput, destinationSuggestions));
+
+      // Setup button events
+      document.getElementById('see-prices-btn').addEventListener('click', calculatePrice);
+
+      // Add click event to JYcar logo for refresh
+      document.getElementById('jycar-logo').addEventListener('click', function() {
+        location.reload();
+      });
+
+      // Hide suggestions when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.input-wrapper')) {
+          hideSuggestions();
+        }
+      });
+
+      // Add focus events for better UX
+      pickupInput.addEventListener('focus', () => {
+        if (pickupInput.value.length >= 2) {
+          showSuggestions(pickupInput, pickupSuggestions);
+        }
+      });
+
+      destinationInput.addEventListener('focus', () => {
+        if (destinationInput.value.length >= 2) {
+          showSuggestions(destinationInput, destinationSuggestions);
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

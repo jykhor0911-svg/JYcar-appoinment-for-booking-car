@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>JYcar — Go anywhere</title>
+  <style>
+    :root{
+      --black:#000;
+      --white:#fff;
+      --muted:#666;
+      --card:#fff;
+      --accent:#111;
+      --brand:#111;
+      --primary: #0066cc;
+      --background:#f5f5f7;
+      --app-button-bg:#5dade2;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:var(--accent);
+      background:var(--background);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Car background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        linear-gradient(rgba(245, 245, 247, 0.85), rgba(245, 245, 247, 0.9)),
+        url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -1;
+    }
+
+    /* Header - Full Width */
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:20px 5%;
+      background:var(--black);
+      color:var(--white);
+      position:sticky;
+      top:0;
+      z-index:40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      width: 100%;
+    }
+    .logo{
+      font-weight:700; 
+      font-size:30px; 
+      letter-spacing:0.4px;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .logo:hover {
+      opacity: 0.8;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .user-profile:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+    .user-name {
+      font-weight: 600;
+    }
+    .dropdown-menu {
+      position: absolute;
+      top: 70px;
+      right: 5%;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      padding: 10px 0;
+      min-width: 180px;
+      display: none;
+      z-index: 100;
+    }
+    .dropdown-menu.show {
+      display: block;
+    }
+    .dropdown-item {
+      display: block;
+      padding: 10px 20px;
+      color: var(--accent);
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .dropdown-item:hover {
+      background: #f5f5f5;
+    }
+
+    /* Custom Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal-content {
+      background: linear-gradient(135deg, rgba(0, 102, 204, 0.9), rgba(77, 166, 255, 0.9));
+      padding: 30px;
+      border-radius: 20px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
+      transform: translateY(-20px);
+      transition: transform 0.3s ease;
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .modal-overlay.active .modal-content {
+      transform: translateY(0);
+    }
+    
+    /* Enhanced border glow effect - Same as sign in page */
+    .modal-content::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, #0066cc, #4da6ff, #0066cc);
+      border-radius: 22px;
+      z-index: -1;
+      opacity: 0.4;
+      animation: borderGlow 3s ease-in-out infinite alternate;
+    }
+    
+    @keyframes borderGlow {
+      0% {
+        opacity: 0.4;
+      }
+      100% {
+        opacity: 0.7;
+      }
+    }
+    
+    .modal-title {
+      margin: 0 0 16px;
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+    
+    .modal-message {
+      margin: 0 0 24px;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.5;
+      font-size: 16px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+    
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    
+    .modal-btn {
+      padding: 12px 28px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      border: none;
+      font-size: 15px;
+      min-width: 100px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .modal-btn.cancel {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(10px);
+    }
+    
+    .modal-btn.cancel:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+    }
+    
+    .modal-btn.confirm {
+      background: rgba(255, 255, 255, 0.9);
+      color: #0066cc;
+      font-weight: 700;
+    }
+    
+    .modal-btn.confirm:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 255, 255, 0.4);
+    }
+
+    /* Layout */
+    .hero {
+      display:grid;
+      grid-template-columns: 1fr 520px;
+      gap:36px;
+      align-items:center;
+      padding:48px;
+      max-width:1200px;
+      margin:28px auto;
+      flex: 1;
+    }
+
+    .hero-left h1{
+      margin:0 0 20px;
+      font-size:48px;
+      line-height:1.1;
+      font-weight: 700;
+    }
+    
+    .hero-left p{ 
+      margin:0 0 32px; 
+      color:var(--muted);
+      font-size:20px;
+      line-height:1.5;
+    }
+
+    .card{
+      display: none;
+    }
+
+    .search-cta{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+      justify-content: flex-start;
+    }
+    
+    .btn{
+      display:inline-block;
+      padding:16px 32px;
+      border-radius:10px;
+      border:none;
+      background:var(--primary);
+      color:var(--white);
+      font-weight:700;
+      cursor:pointer;
+      transition: all 0.2s ease;
+      font-size:18px;
+    }
+    .btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+    }
+    .btn.primary {
+      background: var(--primary);
+    }
+    .btn.ghost{ background:transparent; border:1px solid #d1d3d6; color:var(--accent); }
+    .btn.ghost:hover {
+      background: #f0f0f0;
+    }
+
+    .hero-right img{
+      width:105%;
+      max-width:500px;
+      border-radius:12px;
+      display:block;
+      box-shadow:0 8px 26px rgba(0,0,0,0.08);
+    }
+
+    .site-footer {
+      width: 100%;
+      padding: 28px 5%;
+      border-top: 1px solid #333;
+      color: #ccc;
+      text-align: center;
+      font-size: 13px;
+      background: var(--black);
+      margin-top: auto;
+    }
+
+    /* Responsive */
+    @media (max-width:980px){
+      .hero{ grid-template-columns:1fr; padding:28px; }
+      .hero-right{ order:-1; }
+      .hero-left h1{
+        font-size:40px;
+      }
+      .hero-left p{
+        font-size:18px;
+      }
+    }
+    @media (max-width:560px){
+      header{ padding:12px 5%; }
+      .actions a{ padding:7px 10px; font-size:13px; }
+      .hero-left h1{ 
+        font-size:32px;
+      }
+      .hero-left p{
+        font-size:16px;
+      }
+      .btn{
+        padding:14px 28px;
+        font-size:16px;
+      }
+      .modal-actions {
+        flex-direction: column;
+      }
+      .modal-content {
+        padding: 24px;
+        margin: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" id="jycarLogo">JYcar</div>
+    <div class="actions">
+      <div class="user-profile" id="userProfile">
+        <div class="user-avatar">JY</div>
+        <div class="user-name">JYYY</div>
+      </div>
+      <div class="dropdown-menu" id="dropdownMenu">
+        <a href="history.html" class="dropdown-item">Booking History</a>
+        <a href="#" class="dropdown-item" id="signOut">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-left">
+      <h1 id="hero-title">Welcome back, JYYY!</h1>
+      <p>Ready for your next trip? Request a ride, get matched with a driver and be on your way.</p>
+
+      <div class="search-cta">
+        <button class="btn primary" onclick="window.location.href='ridebooking.html'">Booking car</button>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <img src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Modern car interior">
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p> 2025 JYcar. All rights reserved.</p>
+  </footer>
+
+  <!-- Custom Modal for Sign Out -->
+  <div class="modal-overlay" id="signOutModal">
+    <div class="modal-content">
+      <h3 class="modal-title">Sign Out</h3>
+      <p class="modal-message">Are you sure you want to sign out?</p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="cancelSignOut">Cancel</button>
+        <button class="modal-btn confirm" id="confirmSignOut">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // User profile dropdown functionality
+    const userProfile = document.getElementById('userProfile');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+    const signOutBtn = document.getElementById('signOut');
+    const signOutModal = document.getElementById('signOutModal');
+    const cancelSignOutBtn = document.getElementById('cancelSignOut');
+    const confirmSignOutBtn = document.getElementById('confirmSignOut');
+    const jycarLogo = document.getElementById('jycarLogo');
+    
+    // JYcar logo click handler - prevent refresh
+    jycarLogo.addEventListener('click', function(e) {
+      e.preventDefault();
+      // Instead of refreshing, we can navigate to the home page or do nothing
+      // Since we're already on the home page, we'll just scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    userProfile.addEventListener('click', function() {
+      dropdownMenu.classList.toggle('show');
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+      if (!userProfile.contains(event.target) && !dropdownMenu.contains(event.target)) {
+        dropdownMenu.classList.remove('show');
+      }
+    });
+    
+    // Show custom sign out modal
+    signOutBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      signOutModal.classList.add('active');
+      dropdownMenu.classList.remove('show');
+    });
+    
+    // Cancel sign out
+    cancelSignOutBtn.addEventListener('click', function() {
+      signOutModal.classList.remove('active');
+    });
+    
+    // Confirm sign out - redirect to homepage.html
+    confirmSignOutBtn.addEventListener('click', function() {
+      signOutModal.classList.remove('active');
+      // Redirect to homepage.html
+      window.location.href = 'homepage.html';
+    });
+    
+    // Close modal when clicking outside the modal content
+    signOutModal.addEventListener('click', function(e) {
+      if (e.target === signOutModal) {
+        signOutModal.classList.remove('active');
+      }
+    });
+  </script>
+
+</body>
+</html>

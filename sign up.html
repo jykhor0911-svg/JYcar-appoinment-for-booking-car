@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JYcar - Sign Up</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                  url('https://images.unsplash.com/photo-1494976388531-d1058494cdd8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #fff;
+      padding: 20px;
+      position: relative;
+    }
+    
+    /* Return Button - Positioned at top-left of page */
+    .return-button {
+      position: fixed;
+      top: 25px;
+      left: 25px;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      transition: all 0.3s;
+      z-index: 1000;
+    }
+    
+    .return-button:hover {
+      background: #f0f0f0;
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+    
+    .return-button i {
+      font-size: 20px;
+      color: #4361ee;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 45px 35px;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Enhanced border glow effect */
+    .container::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, #0066cc, #4da6ff, #0066cc);
+      border-radius: 26px;
+      z-index: -1;
+      opacity: 0.4;
+      animation: borderGlow 3s ease-in-out infinite alternate;
+    }
+    
+    @keyframes borderGlow {
+      0% {
+        opacity: 0.4;
+      }
+      100% {
+        opacity: 0.7;
+      }
+    }
+    
+    .logo {
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: 1.5px;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+      background: linear-gradient(90deg, #fff, #e6f2ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+    
+    .logo:hover {
+      transform: scale(1.05);
+      text-shadow: 0 5px 10px rgba(0, 0, 0, 0.6);
+    }
+    
+    h2 {
+      font-size: 30px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+    
+    p {
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 17px;
+      margin-bottom: 35px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+    
+    form {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 25px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      margin-bottom: 10px;
+    }
+    
+    .input-group {
+      position: relative;
+      margin-bottom: 28px;
+    }
+    
+    input {
+      width: 100%;
+      padding: 16px 18px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 12px;
+      outline: none;
+      font-size: 16px;
+      color: #fff;
+      transition: all 0.3s ease;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.75);
+    }
+    
+    input:focus {
+      border-color: #0066cc;
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.4);
+      transform: translateY(-2px);
+    }
+    
+    .toggle-password {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.8);
+      transition: all 0.2s ease;
+    }
+    
+    .toggle-password:hover {
+      color: #4da6ff;
+      transform: translateY(-50%) scale(1.1);
+    }
+    
+    button {
+      width: 100%;
+      padding: 18px;
+      background: #0066cc;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 102, 204, 0.4);
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    button:hover {
+      background: #0052a3;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 102, 204, 0.5);
+    }
+    
+    button:active {
+      transform: translateY(-1px);
+    }
+    
+    .loading {
+      background: #004080 !important;
+    }
+    
+    .loading::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: loading 1.5s infinite;
+    }
+    
+    @keyframes loading {
+      0% {
+        left: -100%;
+      }
+      100% {
+        left: 100%;
+      }
+    }
+    
+    .toggle-text {
+      margin-top: 28px;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+    
+    .toggle-text a {
+      color: #4da6ff;
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.3s;
+      margin-left: 5px;
+    }
+    
+    .toggle-text a:hover {
+      color: #80c1ff;
+      text-decoration: underline;
+    }
+    
+    /* Success message */
+    .success-message {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    
+    .success-content {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      max-width: 400px;
+      width: 90%;
+      color: #333;
+    }
+    
+    .success-icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+      color: #4CAF50;
+    }
+    
+    .success-content h3 {
+      font-size: 24px;
+      margin-bottom: 15px;
+      color: #333;
+    }
+    
+    .success-content p {
+      color: #666;
+      margin-bottom: 25px;
+    }
+    
+    /* Error message */
+    .error-message {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    
+    .error-content {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      max-width: 400px;
+      width: 90%;
+      color: #333;
+    }
+    
+    .error-icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+      color: #f44336;
+    }
+    
+    .error-content h3 {
+      font-size: 24px;
+      margin-bottom: 15px;
+      color: #333;
+    }
+    
+    .error-content p {
+      color: #666;
+      margin-bottom: 25px;
+    }
+    
+    /* Page transition animation */
+    .page-transition {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Tooltip styles for input fields - Same as homepage and login page */
+    .input-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .input-tooltip {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: #333;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      white-space: nowrap;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .input-tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 20px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: #333 transparent transparent transparent;
+    }
+
+    .input-tooltip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      .container {
+        padding: 35px 25px;
+        max-width: 400px;
+      }
+      
+      h2 {
+        font-size: 26px;
+      }
+      
+      p {
+        font-size: 15px;
+      }
+      
+      form {
+        padding: 20px;
+      }
+      
+      .logo {
+        font-size: 32px;
+      }
+      
+      .return-button {
+        top: 15px;
+        left: 15px;
+        width: 45px;
+        height: 45px;
+      }
+      
+      .return-button i {
+        font-size: 18px;
+      }
+
+      .input-tooltip {
+        font-size: 12px;
+        padding: 6px 10px;
+        top: -35px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <!-- Return Button - Fixed at top-left of page -->
+  <button class="return-button" id="return-button">
+    <i class="fas fa-arrow-left"></i>
+  </button>
+  
+  <div class="container page-transition">
+    <div class="logo" id="jycarLogo">JYcar</div>
+    <h2>Sign Up</h2>
+    <p>First create your account</p>
+    
+    <form id="signup-form">
+      <div class="input-group">
+        <div class="input-wrapper">
+          <input type="text" placeholder="Username" id="username" required>
+          <div class="input-tooltip" id="username-tooltip">Please fill out this field</div>
+        </div>
+      </div>
+      
+      <div class="input-group">
+        <div class="input-wrapper">
+          <input type="email" placeholder="Email" id="email" required>
+          <div class="input-tooltip" id="email-tooltip">Please fill out this field</div>
+        </div>
+      </div>
+      
+      <div class="input-group">
+        <div class="input-wrapper">
+          <input type="password" placeholder="Password" id="password" required>
+          <div class="input-tooltip" id="password-tooltip">Please fill out this field</div>
+          <span class="toggle-password" onclick="togglePassword('password')">👁️</span>
+        </div>
+      </div>
+      
+      <div class="input-group">
+        <div class="input-wrapper">
+          <input type="password" placeholder="Confirm your password" id="confirm-password" required>
+          <div class="input-tooltip" id="confirm-password-tooltip">Please fill out this field</div>
+          <span class="toggle-password" onclick="togglePassword('confirm-password')">👁️</span>
+        </div>
+      </div>
+      
+      <button type="submit" id="signup-btn">SIGN UP</button>
+    </form>
+    
+    <div class="toggle-text">
+      Already have an account? <a href="#" onclick="goToSignIn()">Sign In</a>
+    </div>
+  </div>
+
+  <!-- Success Message -->
+  <div class="success-message" id="success-message">
+    <div class="success-content">
+      <div class="success-icon">✓</div>
+      <h3>Account Created Successfully!</h3>
+      <p>Redirecting to sign in page...</p>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-message" id="error-message">
+    <div class="error-content">
+      <div class="error-icon">✗</div>
+      <h3>Registration Failed</h3>
+      <p id="error-text">Invalid registration details. Please try again.</p>
+      <button onclick="hideErrorMessage()" style="background: #f44336; padding: 10px 20px; border: none; border-radius: 8px; color: white; cursor: pointer;">OK</button>
+    </div>
+  </div>
+
+  <script>
+    // Define valid credentials
+    const VALID_USERNAME = "JYYY";
+    const VALID_EMAIL = "jianyukhor06@gmail.com";
+    const VALID_PASSWORD = "Jianyu-06";
+    
+    // Tooltip functionality
+    function setupTooltips() {
+      const usernameInput = document.getElementById('username');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const confirmPasswordInput = document.getElementById('confirm-password');
+      
+      const usernameTooltip = document.getElementById('username-tooltip');
+      const emailTooltip = document.getElementById('email-tooltip');
+      const passwordTooltip = document.getElementById('password-tooltip');
+      const confirmPasswordTooltip = document.getElementById('confirm-password-tooltip');
+      
+      // Show tooltip on hover for username (only if empty)
+      usernameInput.addEventListener('mouseenter', function() {
+        if (!this.value.trim()) {
+          usernameTooltip.classList.add('show');
+        }
+      });
+      
+      // Hide tooltip when mouse leaves username
+      usernameInput.addEventListener('mouseleave', function() {
+        usernameTooltip.classList.remove('show');
+      });
+      
+      // Hide tooltip when username input gets focus
+      usernameInput.addEventListener('focus', function() {
+        usernameTooltip.classList.remove('show');
+      });
+      
+      // Show tooltip on hover for email (only if empty)
+      emailInput.addEventListener('mouseenter', function() {
+        if (!this.value.trim()) {
+          emailTooltip.classList.add('show');
+        }
+      });
+      
+      // Hide tooltip when mouse leaves email
+      emailInput.addEventListener('mouseleave', function() {
+        emailTooltip.classList.remove('show');
+      });
+      
+      // Hide tooltip when email input gets focus
+      emailInput.addEventListener('focus', function() {
+        emailTooltip.classList.remove('show');
+      });
+      
+      // Show tooltip on hover for password (only if empty)
+      passwordInput.addEventListener('mouseenter', function() {
+        if (!this.value.trim()) {
+          passwordTooltip.classList.add('show');
+        }
+      });
+      
+      // Hide tooltip when mouse leaves password
+      passwordInput.addEventListener('mouseleave', function() {
+        passwordTooltip.classList.remove('show');
+      });
+      
+      // Hide tooltip when password input gets focus
+      passwordInput.addEventListener('focus', function() {
+        passwordTooltip.classList.remove('show');
+      });
+      
+      // Show tooltip on hover for confirm password (only if empty)
+      confirmPasswordInput.addEventListener('mouseenter', function() {
+        if (!this.value.trim()) {
+          confirmPasswordTooltip.classList.add('show');
+        }
+      });
+      
+      // Hide tooltip when mouse leaves confirm password
+      confirmPasswordInput.addEventListener('mouseleave', function() {
+        confirmPasswordTooltip.classList.remove('show');
+      });
+      
+      // Hide tooltip when confirm password input gets focus
+      confirmPasswordInput.addEventListener('focus', function() {
+        confirmPasswordTooltip.classList.remove('show');
+      });
+      
+      // Also hide tooltips when user starts typing
+      usernameInput.addEventListener('input', function() {
+        if (this.value.trim()) {
+          usernameTooltip.classList.remove('show');
+        }
+      });
+      
+      emailInput.addEventListener('input', function() {
+        if (this.value.trim()) {
+          emailTooltip.classList.remove('show');
+        }
+      });
+      
+      passwordInput.addEventListener('input', function() {
+        if (this.value.trim()) {
+          passwordTooltip.classList.remove('show');
+        }
+      });
+      
+      confirmPasswordInput.addEventListener('input', function() {
+        if (this.value.trim()) {
+          confirmPasswordTooltip.classList.remove('show');
+        }
+      });
+    }
+    
+    function togglePassword(id) {
+      const field = document.getElementById(id);
+      const icon = field.nextElementSibling;
+      
+      if (field.type === "password") {
+        field.type = "text";
+        icon.textContent = "🔒";
+      } else {
+        field.type = "password";
+        icon.textContent = "👁️";
+      }
+    }
+    
+    // Function to navigate to sign in page
+    function goToSignIn() {
+      // Add page transition animation
+      document.querySelector('.container').style.animation = 'fadeOut 0.5s ease-in-out forwards';
+      
+      // Delay navigation to show animation
+      setTimeout(() => {
+        window.location.href = 'sign in.html';
+      }, 300);
+    }
+    
+    // Return button functionality - Redirects to homepage.html
+    document.getElementById('return-button').addEventListener('click', function() {
+      // Redirect directly to homepage.html
+      window.location.href = "homepage.html";
+    });
+    
+    // JYcar logo click handler - refresh the page instead of redirecting
+    document.getElementById('jycarLogo').addEventListener('click', function(e) {
+      e.preventDefault();
+      // Refresh the page
+      location.reload();
+    });
+    
+    // Function to show error message
+    function showErrorMessage(message) {
+      document.getElementById('error-text').textContent = message;
+      document.getElementById('error-message').style.display = 'flex';
+    }
+    
+    // Function to hide error message
+    function hideErrorMessage() {
+      document.getElementById('error-message').style.display = 'none';
+    }
+    
+    // Add fade out animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes fadeOut {
+        from {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        to {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // Add form submission handler
+    document.getElementById('signup-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('signup-btn');
+      const username = document.getElementById('username').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      
+      // Validate credentials
+      if (username !== VALID_USERNAME || email !== VALID_EMAIL || password !== VALID_PASSWORD) {
+        showErrorMessage("Invalid registration details. Please use the correct username, email, and password.");
+        return;
+      }
+      
+      // Validate password confirmation
+      if (password !== confirmPassword) {
+        showErrorMessage("Passwords do not match!");
+        return;
+      }
+      
+      // Show loading state
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = 'Creating Account...';
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+      
+      // Simulate account creation process
+      setTimeout(() => {
+        // Show success message
+        document.getElementById('success-message').style.display = 'flex';
+        
+        // Redirect to sign in page after a delay
+        setTimeout(() => {
+          window.location.href = "sign in.html";
+        }, 1500);
+      }, 1500);
+    });
+
+    // Initialize tooltips when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      setupTooltips();
+    });
+  </script>
+</body>
+</html>

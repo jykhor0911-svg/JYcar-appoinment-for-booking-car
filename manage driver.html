@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Drivers - Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            height: 100vh;
+            position: fixed;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logo:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .logo i {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0 15px;
+        }
+
+        .menu li {
+            margin-bottom: 5px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .menu a:hover, .menu a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .menu i {
+            margin-right: 10px;
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 25px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--light-gray);
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+        }
+
+        .page-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .add-driver-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .add-driver-btn:hover {
+            background-color: var(--secondary);
+        }
+
+        .add-driver-btn i {
+            margin-right: 8px;
+        }
+
+        /* Drivers Table */
+        .drivers-table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        .drivers-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .drivers-table th {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+            color: var(--gray);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .drivers-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .drivers-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .drivers-table tr:hover {
+            background-color: var(--light);
+        }
+
+        .driver-cell {
+            display: flex;
+            align-items: center;
+        }
+
+        .driver-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+            margin-right: 12px;
+        }
+
+        .driver-info-cell h4 {
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+
+        .driver-info-cell p {
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status.active {
+            background-color: rgba(76, 201, 240, 0.1);
+            color: var(--success);
+        }
+
+        .status.inactive {
+            background-color: rgba(108, 117, 125, 0.1);
+            color: var(--gray);
+        }
+
+        .status.on-trip {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+
+        .vehicle-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .vehicle-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            background-color: rgba(67, 97, 238, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            margin-right: 10px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .edit-btn {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+
+        .edit-btn:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: rgba(247, 37, 133, 0.1);
+            color: var(--warning);
+        }
+
+        .delete-btn:hover {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+        }
+
+        .pagination-info {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 1px solid var(--light-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover, .pagination-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Stats Cards */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 24px;
+        }
+
+        .total-drivers .stat-icon {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+
+        .active-drivers .stat-icon {
+            background-color: rgba(76, 201, 240, 0.1);
+            color: var(--success);
+        }
+
+        .on-trip .stat-icon {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+
+        .available .stat-icon {
+            background-color: rgba(63, 55, 201, 0.1);
+            color: var(--secondary);
+        }
+
+        .stat-info h4 {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .stat-info .number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            transform: translateY(-20px);
+            transition: transform 0.3s;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+        }
+
+        .modal-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--gray);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--warning);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            min-width: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: #d6d6d6;
+        }
+
+        .btn-danger {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #d81b60;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(150%);
+            transition: transform 0.3s;
+            z-index: 1001;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--warning);
+        }
+
+        .toast-icon {
+            font-size: 20px;
+        }
+
+        .toast.success .toast-icon {
+            color: var(--success);
+        }
+
+        .toast.error .toast-icon {
+            color: var(--warning);
+        }
+
+        /* Confirmation Modal */
+        .confirmation-modal .modal {
+            max-width: 400px;
+        }
+
+        .confirmation-content {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .confirmation-icon {
+            font-size: 48px;
+            color: var(--warning);
+            margin-bottom: 15px;
+        }
+
+        .confirmation-message {
+            font-size: 16px;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .confirmation-details {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .confirmation-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar .logo h1, .sidebar .menu span {
+                display: none;
+            }
+            
+            .sidebar .menu a {
+                justify-content: center;
+                padding: 15px;
+            }
+            
+            .sidebar .menu i {
+                margin-right: 0;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .modal {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .confirmation-buttons {
+                flex-direction: column;
+            }
+
+            .confirmation-buttons .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo" id="admin-panel">
+            <i class="fas fa-tachometer-alt"></i>
+            <h1>Admin Panel</h1>
+        </div>
+        <ul class="menu">
+            <li><a href="Dashboard.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="View Bookings.html"><i class="fas fa-calendar-check"></i> <span>View Bookings</span></a></li>
+            <li><a href="Payments.html"><i class="fas fa-credit-card"></i> <span>Payments</span></a></li>
+            <li><a href="manage driver.html" class="active"><i class="fas fa-id-card"></i> <span>Manage Drivers</span></a></li>
+            <li><a href="Manage Vehicles.html"><i class="fas fa-car"></i> <span>Manage Vehicles</span></a></li>
+            <li><a href="Logout.html"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h2>Driver Management</h2>
+            <div class="user-info">
+                <div>
+                    <h4>Admin User</h4>
+                    <p>Administrator</p>
+                </div>
+                <img src="https://ui-avatars.com/api/?name=Admin+User&background=4361ee&color=fff" alt="Admin User">
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-cards">
+            <div class="stat-card total-drivers">
+                <div class="stat-icon">
+                    <i class="fas fa-id-card"></i>
+                </div>
+                <div class="stat-info">
+                    <h4>Total Drivers</h4>
+                    <div class="number" id="total-drivers">10</div>
+                </div>
+            </div>
+            <div class="stat-card active-drivers">
+                <div class="stat-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h4>Active Drivers</h4>
+                    <div class="number" id="active-drivers">6</div>
+                </div>
+            </div>
+            <div class="stat-card on-trip">
+                <div class="stat-icon">
+                    <i class="fas fa-road"></i>
+                </div>
+                <div class="stat-info">
+                    <h4>On Trip</h4>
+                    <div class="number" id="on-trip-drivers">2</div>
+                </div>
+            </div>
+            <div class="stat-card available">
+                <div class="stat-icon">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <h4>Inactive</h4>
+                    <div class="number" id="inactive-drivers">2</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <i class="fas fa-id-card"></i>
+                Manage Drivers
+            </div>
+            <button class="add-driver-btn" id="openAddDriverModal">
+                <i class="fas fa-user-plus"></i>
+                Add New Driver
+            </button>
+        </div>
+
+        <!-- Drivers Table -->
+        <div class="drivers-table-container">
+            <table class="drivers-table">
+                <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th>Contact</th>
+                        <th>Vehicle</th>
+                        <th>Rating</th>
+                        <th>Trips</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="drivers-table-body">
+                    <!-- Drivers will be populated by JavaScript -->
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <div class="pagination-info" id="pagination-info">
+                    Showing 1 to 5 of 10 drivers
+                </div>
+                <div class="pagination-controls">
+                    <div class="pagination-btn" id="prev-page">
+                        <i class="fas fa-chevron-left"></i>
+                    </div>
+                    <div class="pagination-btn active" data-page="1">1</div>
+                    <div class="pagination-btn" data-page="2">2</div>
+                    <div class="pagination-btn" id="next-page">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Driver Modal -->
+    <div class="modal-overlay" id="addDriverModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fas fa-user-plus"></i>
+                    Add New Driver
+                </div>
+                <button class="close-btn" id="closeAddDriverModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addDriverForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="driverId">Driver ID</label>
+                    <input type="text" id="driverId" class="form-control" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vehicle">Vehicle</label>
+                        <select id="vehicle" class="form-control" required>
+                            <option value="">Select Vehicle</option>
+                            <option value="Toyota Vios">Toyota Vios</option>
+                            <option value="Honda City">Honda City</option>
+                            <option value="Perodua Alza">Perodua Alza</option>
+                            <option value="Proton X70">Proton X70</option>
+                            <option value="Nissan Serena">Nissan Serena</option>
+                            <option value="Toyota Camry">Toyota Camry</option>
+                            <option value="Honda HR-V">Honda HR-V</option>
+                            <option value="Perodua Myvi">Perodua Myvi</option>
+                            <option value="Proton Saga">Proton Saga</option>
+                            <option value="Toyota Hilux">Toyota Hilux</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="plate">Plate Number</label>
+                        <input type="text" id="plate" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="rating">Rating</label>
+                        <input type="number" id="rating" class="form-control" min="1" max="5" step="0.1" value="4.5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="trips">Total Trips</label>
+                        <input type="number" id="trips" class="form-control" min="0" value="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" class="form-control" required>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="on-trip">On Trip</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelAddDriver">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save Driver
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Driver Modal -->
+    <div class="modal-overlay" id="editDriverModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fas fa-edit"></i>
+                    Edit Driver
+                </div>
+                <button class="close-btn" id="closeEditDriverModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="editDriverForm">
+                <input type="hidden" id="editDriverId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editFirstName">First Name</label>
+                        <input type="text" id="editFirstName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editLastName">Last Name</label>
+                        <input type="text" id="editLastName" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editDriverId">Driver ID</label>
+                    <input type="text" id="editDriverId" class="form-control" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editPhone">Phone Number</label>
+                        <input type="tel" id="editPhone" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editEmail">Email</label>
+                        <input type="email" id="editEmail" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editVehicle">Vehicle</label>
+                        <select id="editVehicle" class="form-control" required>
+                            <option value="">Select Vehicle</option>
+                            <option value="Toyota Vios">Toyota Vios</option>
+                            <option value="Honda City">Honda City</option>
+                            <option value="Perodua Alza">Perodua Alza</option>
+                            <option value="Proton X70">Proton X70</option>
+                            <option value="Nissan Serena">Nissan Serena</option>
+                            <option value="Toyota Camry">Toyota Camry</option>
+                            <option value="Honda HR-V">Honda HR-V</option>
+                            <option value="Perodua Myvi">Perodua Myvi</option>
+                            <option value="Proton Saga">Proton Saga</option>
+                            <option value="Toyota Hilux">Toyota Hilux</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPlate">Plate Number</label>
+                        <input type="text" id="editPlate" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editRating">Rating</label>
+                        <input type="number" id="editRating" class="form-control" min="1" max="5" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTrips">Total Trips</label>
+                        <input type="number" id="editTrips" class="form-control" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editStatus">Status</label>
+                    <select id="editStatus" class="form-control" required>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="on-trip">On Trip</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelEditDriver">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Update Driver
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay confirmation-modal" id="deleteConfirmationModal">
+        <div class="modal">
+            <div class="confirmation-content">
+                <div class="confirmation-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="confirmation-message">Confirm Delete</div>
+                <div class="confirmation-details" id="deleteConfirmationDetails">
+                    Are you sure you want to delete this driver? This action cannot be undone.
+                </div>
+                <div class="confirmation-buttons">
+                    <button type="button" class="btn btn-secondary" id="cancelDelete">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">
+                        <i class="fas fa-trash"></i>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="toast-message" id="toastMessage"></div>
+    </div>
+
+    <script>
+        // Driver data - exactly 10 drivers
+        let drivers = [
+            // Page 1 (1-5)
+            { id: 1, name: "David Wong", driverId: "DRV001", phone: "+60 15-982 3145", email: "david.wong@gmail.com", 
+              vehicle: "Toyota Vios", plate: "ABC 1234", rating: 4.8, reviews: 128, trips: 342, status: "active", avatar: "DW" },
+            { id: 2, name: "Michael Lim", driverId: "DRV002", phone: "+60 14-890 2526", email: "michael.lim@gmail.com", 
+              vehicle: "Honda City", plate: "DEF 5678", rating: 4.6, reviews: 95, trips: 276, status: "on-trip", avatar: "ML" },
+            { id: 3, name: "Alex Morgan", driverId: "DRV003", phone: "+60 16-582 1122", email: "alex.morgan@gmail.com", 
+              vehicle: "Perodua Alza", plate: "GHI 9012", rating: 4.9, reviews: 201, trips: 415, status: "inactive", avatar: "SG" },
+            { id: 4, name: "Alice Tan", driverId: "DRV004", phone: "+60 17-226 5599", email: "alice.tan@gmail.com", 
+              vehicle: "Proton X70", plate: "BKL 9988", rating: 4.7, reviews: 167, trips: 389, status: "active", avatar: "AT" },
+            { id: 5, name: "Robert Johnson", driverId: "DRV005", phone: "+60 15-678 9015", email: "robert.js@gmail.com", 
+              vehicle: "Nissan Serena", plate: "MFA 1122", rating: 4.5, reviews: 112, trips: 298, status: "on-trip", avatar: "RJ" },
+            
+            // Page 2 (6-10)
+            { id: 6, name: "Sarah Tan", driverId: "DRV006", phone: "+60 19-742 6601", email: "sarah.tan@gmail.com", 
+              vehicle: "Toyota Camry", plate: "PQR 7890", rating: 4.8, reviews: 145, trips: 325, status: "active", avatar: "SC" },
+            { id: 7, name: "Kevin Lee", driverId: "DRV007", phone: "+60 17-583 1294", email: "kevin.lee@gmail.com", 
+              vehicle: "Honda HR-V", plate: "STU 5214", rating: 4.4, reviews: 88, trips: 234, status: "active", avatar: "KL" },
+            { id: 8, name: "Jennifer Wong", driverId: "DRV008", phone: "+60 15-286 9374", email: "jennifer.wong@gmail.com", 
+              vehicle: "Perodua Myvi", plate: "WTY 5566", rating: 4.9, reviews: 178, trips: 367, status: "inactive", avatar: "JW" },
+            { id: 9, name: "Daniel Lim", driverId: "DRV009", phone: "+60 18-631 4982", email: "daniel.lim@gmail.com", 
+              vehicle: "Proton Saga", plate: "JKL 9900", rating: 4.6, reviews: 102, trips: 278, status: "active", avatar: "DL" },
+            { id: 10, name: "Michelle Tan", driverId: "DRV010", phone: "+60 11-205 8733", email: "michelle.tan@gmail.com", 
+              vehicle: "Toyota Hilux", plate: "KNO 1122", rating: 4.7, reviews: 156, trips: 342, status: "active", avatar: "MT" }
+        ];
+
+        // Pagination variables
+        const driversPerPage = 5;
+        let currentPage = 1;
+        let totalPages = Math.ceil(drivers.length / driversPerPage);
+
+        // Modal elements
+        const addDriverModal = document.getElementById('addDriverModal');
+        const editDriverModal = document.getElementById('editDriverModal');
+        const deleteConfirmationModal = document.getElementById('deleteConfirmationModal');
+        const openAddDriverModalBtn = document.getElementById('openAddDriverModal');
+        const closeAddDriverModalBtn = document.getElementById('closeAddDriverModal');
+        const closeEditDriverModalBtn = document.getElementById('closeEditDriverModal');
+        const cancelAddDriverBtn = document.getElementById('cancelAddDriver');
+        const cancelEditDriverBtn = document.getElementById('cancelEditDriver');
+        const cancelDeleteBtn = document.getElementById('cancelDelete');
+        const confirmDeleteBtn = document.getElementById('confirmDelete');
+        const addDriverForm = document.getElementById('addDriverForm');
+        const editDriverForm = document.getElementById('editDriverForm');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // Current driver to be edited or deleted
+        let currentDriverId = null;
+
+        // Function to show modal
+        function showModal(modal) {
+            modal.classList.add('active');
+        }
+
+        // Function to hide modal
+        function hideModal(modal) {
+            modal.classList.remove('active');
+        }
+
+        // Function to show toast notification
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Function to update stats
+        function updateStats() {
+            const totalDrivers = drivers.length;
+            const activeDrivers = drivers.filter(d => d.status === 'active').length;
+            const onTripDrivers = drivers.filter(d => d.status === 'on-trip').length;
+            const inactiveDrivers = drivers.filter(d => d.status === 'inactive').length;
+            
+            document.getElementById('total-drivers').textContent = totalDrivers;
+            document.getElementById('active-drivers').textContent = activeDrivers;
+            document.getElementById('on-trip-drivers').textContent = onTripDrivers;
+            document.getElementById('inactive-drivers').textContent = inactiveDrivers;
+        }
+
+        // Function to generate avatar initials
+        function generateAvatar(name) {
+            const names = name.split(' ');
+            if (names.length >= 2) {
+                return (names[0][0] + names[1][0]).toUpperCase();
+            }
+            return name.substring(0, 2).toUpperCase();
+        }
+
+        // Function to generate driver ID
+        function generateDriverId() {
+            const lastId = drivers.length > 0 ? parseInt(drivers[drivers.length - 1].driverId.substring(3)) : 1000;
+            return `DRV${lastId + 1}`;
+        }
+
+        // Function to display drivers for current page
+        function displayDrivers(page) {
+            const tableBody = document.getElementById('drivers-table-body');
+            tableBody.innerHTML = '';
+            
+            const startIndex = (page - 1) * driversPerPage;
+            const endIndex = Math.min(startIndex + driversPerPage, drivers.length);
+            
+            for (let i = startIndex; i < endIndex; i++) {
+                const driver = drivers[i];
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="driver-cell">
+                            <div class="driver-avatar">${driver.avatar}</div>
+                            <div class="driver-info-cell">
+                                <h4>${driver.name}</h4>
+                                <p>ID: ${driver.driverId}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${driver.phone}<br>${driver.email}</td>
+                    <td>
+                        <div class="vehicle-info">
+                            <div class="vehicle-icon">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            <div>
+                                <div>${driver.vehicle}</div>
+                                <div style="font-size: 12px; color: var(--gray);">${driver.plate}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center;">
+                            <span style="color: #ffc107; margin-right: 5px;">★</span> ${driver.rating}
+                            <span style="font-size: 12px; color: var(--gray); margin-left: 5px;">(${driver.reviews})</span>
+                        </div>
+                    </td>
+                    <td>${driver.trips}</td>
+                    <td><span class="status ${driver.status}">${driver.status === 'on-trip' ? 'On Trip' : driver.status.charAt(0).toUpperCase() + driver.status.slice(1)}</span></td>
+                    <td>
+                        <div class="actions">
+                            <div class="action-btn edit-btn" data-driver-id="${driver.id}">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div class="action-btn delete-btn" data-driver-id="${driver.id}">
+                                <i class="fas fa-trash"></i>
+                            </div>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            }
+            
+            // Update pagination info
+            document.getElementById('pagination-info').textContent = 
+                `Showing ${startIndex + 1} to ${endIndex} of ${drivers.length} drivers`;
+            
+            // Update pagination buttons
+            updatePaginationButtons();
+            
+            // Re-attach event listeners to action buttons
+            attachActionListeners();
+        }
+
+        // Function to update pagination buttons
+        function updatePaginationButtons() {
+            const pageButtons = document.querySelectorAll('.pagination-btn[data-page]');
+            pageButtons.forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.page) === currentPage);
+            });
+            
+            document.getElementById('prev-page').style.opacity = currentPage === 1 ? '0.5' : '1';
+            document.getElementById('next-page').style.opacity = currentPage === totalPages ? '0.5' : '1';
+        }
+
+        // Function to attach event listeners to action buttons
+        function attachActionListeners() {
+            // Edit button event listeners
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const driverId = parseInt(this.getAttribute('data-driver-id'));
+                    openEditDriverModal(driverId);
+                });
+            });
+
+            // Delete button event listeners
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const driverId = parseInt(this.getAttribute('data-driver-id'));
+                    openDeleteConfirmationModal(driverId);
+                });
+            });
+        }
+
+        // Function to open edit driver modal
+        function openEditDriverModal(driverId) {
+            const driver = drivers.find(d => d.id === driverId);
+            if (driver) {
+                currentDriverId = driverId;
+                
+                // Split name into first and last name
+                const names = driver.name.split(' ');
+                const firstName = names[0];
+                const lastName = names.slice(1).join(' ');
+                
+                // Fill the form with driver data
+                document.getElementById('editDriverId').value = driverId;
+                document.getElementById('editFirstName').value = firstName;
+                document.getElementById('editLastName').value = lastName;
+                document.getElementById('editDriverId').value = driver.driverId;
+                document.getElementById('editPhone').value = driver.phone;
+                document.getElementById('editEmail').value = driver.email;
+                document.getElementById('editVehicle').value = driver.vehicle;
+                document.getElementById('editPlate').value = driver.plate;
+                document.getElementById('editRating').value = driver.rating;
+                document.getElementById('editTrips').value = driver.trips;
+                document.getElementById('editStatus').value = driver.status;
+                
+                showModal(editDriverModal);
+            }
+        }
+
+        // Function to open delete confirmation modal
+        function openDeleteConfirmationModal(driverId) {
+            const driver = drivers.find(d => d.id === driverId);
+            if (driver) {
+                currentDriverId = driverId;
+                document.getElementById('deleteConfirmationDetails').textContent = 
+                    `Are you sure you want to delete ${driver.name} (${driver.driverId})? This action cannot be undone.`;
+                showModal(deleteConfirmationModal);
+            }
+        }
+
+        // Function to add new driver
+        function addNewDriver(driverData) {
+            const newId = drivers.length > 0 ? Math.max(...drivers.map(d => d.id)) + 1 : 1;
+            const fullName = `${driverData.firstName} ${driverData.lastName}`;
+            
+            const newDriver = {
+                id: newId,
+                name: fullName,
+                driverId: driverData.driverId,
+                phone: driverData.phone,
+                email: driverData.email,
+                vehicle: driverData.vehicle,
+                plate: driverData.plate,
+                rating: parseFloat(driverData.rating),
+                reviews: Math.floor(Math.random() * 100) + 50, // Random reviews for demo
+                trips: parseInt(driverData.trips),
+                status: driverData.status,
+                avatar: generateAvatar(fullName)
+            };
+            
+            drivers.unshift(newDriver);
+            totalPages = Math.ceil(drivers.length / driversPerPage);
+            
+            // Update stats
+            updateStats();
+            
+            // Refresh table display
+            displayDrivers(currentPage);
+            
+            showToast('Driver added successfully!', 'success');
+        }
+
+        // Function to update driver
+        function updateDriver(driverId, driverData) {
+            const driverIndex = drivers.findIndex(d => d.id === driverId);
+            if (driverIndex !== -1) {
+                const fullName = `${driverData.firstName} ${driverData.lastName}`;
+                
+                drivers[driverIndex] = {
+                    ...drivers[driverIndex],
+                    name: fullName,
+                    driverId: driverData.driverId,
+                    phone: driverData.phone,
+                    email: driverData.email,
+                    vehicle: driverData.vehicle,
+                    plate: driverData.plate,
+                    rating: parseFloat(driverData.rating),
+                    trips: parseInt(driverData.trips),
+                    status: driverData.status,
+                    avatar: generateAvatar(fullName)
+                };
+                
+                // Update stats
+                updateStats();
+                
+                // Refresh table display
+                displayDrivers(currentPage);
+                
+                showToast('Driver updated successfully!', 'success');
+            }
+        }
+
+        // Function to delete driver
+        function deleteDriver(driverId) {
+            const driverIndex = drivers.findIndex(d => d.id === driverId);
+            if (driverIndex !== -1) {
+                const deletedDriver = drivers.splice(driverIndex, 1)[0];
+                totalPages = Math.ceil(drivers.length / driversPerPage);
+                
+                // Adjust current page if needed
+                if (currentPage > totalPages && totalPages > 0) {
+                    currentPage = totalPages;
+                }
+                
+                // Update stats
+                updateStats();
+                
+                // Refresh table display
+                displayDrivers(currentPage);
+                
+                showToast(`Driver ${deletedDriver.name} deleted successfully!`, 'success');
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize stats
+            updateStats();
+            
+            displayDrivers(currentPage);
+            
+            // Add event listeners to pagination buttons
+            document.getElementById('prev-page').addEventListener('click', function() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    displayDrivers(currentPage);
+                }
+            });
+            
+            document.getElementById('next-page').addEventListener('click', function() {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    displayDrivers(currentPage);
+                }
+            });
+            
+            document.querySelectorAll('.pagination-btn[data-page]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    currentPage = parseInt(this.dataset.page);
+                    displayDrivers(currentPage);
+                });
+            });
+            
+            // Add Driver Modal event listeners
+            openAddDriverModalBtn.addEventListener('click', () => {
+                // Reset form
+                addDriverForm.reset();
+                // Generate new driver ID
+                document.getElementById('driverId').value = generateDriverId();
+                showModal(addDriverModal);
+            });
+            
+            closeAddDriverModalBtn.addEventListener('click', () => hideModal(addDriverModal));
+            cancelAddDriverBtn.addEventListener('click', () => hideModal(addDriverModal));
+            
+            // Edit Driver Modal event listeners
+            closeEditDriverModalBtn.addEventListener('click', () => hideModal(editDriverModal));
+            cancelEditDriverBtn.addEventListener('click', () => hideModal(editDriverModal));
+            
+            // Delete Confirmation Modal event listeners
+            cancelDeleteBtn.addEventListener('click', () => hideModal(deleteConfirmationModal));
+            confirmDeleteBtn.addEventListener('click', () => {
+                deleteDriver(currentDriverId);
+                hideModal(deleteConfirmationModal);
+            });
+            
+            // Close modals when clicking outside
+            [addDriverModal, editDriverModal, deleteConfirmationModal].forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        hideModal(modal);
+                    }
+                });
+            });
+            
+            // Add Driver Form submission
+            addDriverForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = {
+                    firstName: document.getElementById('firstName').value,
+                    lastName: document.getElementById('lastName').value,
+                    driverId: document.getElementById('driverId').value,
+                    phone: document.getElementById('phone').value,
+                    email: document.getElementById('email').value,
+                    vehicle: document.getElementById('vehicle').value,
+                    plate: document.getElementById('plate').value,
+                    rating: document.getElementById('rating').value,
+                    trips: document.getElementById('trips').value,
+                    status: document.getElementById('status').value
+                };
+                
+                // Validate form
+                if (!formData.firstName || !formData.lastName || !formData.driverId || 
+                    !formData.phone || !formData.email || !formData.vehicle || !formData.plate || 
+                    !formData.rating || !formData.trips || !formData.status) {
+                    showToast('Please fill in all required fields', 'error');
+                    return;
+                }
+                
+                // Check if driver ID already exists
+                if (drivers.some(d => d.driverId === formData.driverId)) {
+                    showToast('A driver with this ID already exists', 'error');
+                    return;
+                }
+                
+                // Add new driver
+                addNewDriver(formData);
+                
+                // Hide modal
+                hideModal(addDriverModal);
+            });
+            
+            // Edit Driver Form submission
+            editDriverForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = {
+                    firstName: document.getElementById('editFirstName').value,
+                    lastName: document.getElementById('editLastName').value,
+                    driverId: document.getElementById('editDriverId').value,
+                    phone: document.getElementById('editPhone').value,
+                    email: document.getElementById('editEmail').value,
+                    vehicle: document.getElementById('editVehicle').value,
+                    plate: document.getElementById('editPlate').value,
+                    rating: document.getElementById('editRating').value,
+                    trips: document.getElementById('editTrips').value,
+                    status: document.getElementById('editStatus').value
+                };
+                
+                // Validate form
+                if (!formData.firstName || !formData.lastName || !formData.driverId || 
+                    !formData.phone || !formData.email || !formData.vehicle || !formData.plate || 
+                    !formData.rating || !formData.trips || !formData.status) {
+                    showToast('Please fill in all required fields', 'error');
+                    return;
+                }
+                
+                // Check if driver ID already exists (excluding current driver)
+                if (drivers.some(d => d.driverId === formData.driverId && d.id !== currentDriverId)) {
+                    showToast('A driver with this ID already exists', 'error');
+                    return;
+                }
+                
+                // Update driver
+                updateDriver(currentDriverId, formData);
+                
+                // Hide modal
+                hideModal(editDriverModal);
+            });
+            
+            // Add active class to clicked menu item
+            document.querySelectorAll('.menu a').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.menu a').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            });
+            
+            // Add refresh functionality to admin panel logo
+            document.getElementById('admin-panel').addEventListener('click', function() {
+                location.reload();
+            });
+        });
+    </script>
+</body>
+</html>
